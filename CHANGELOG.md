@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.5.9] - 2026-11-28
+
+### Added
+- Separate Tag written column showing verified, scanned, or not verified status.
+- Persist matching NFC write verification timestamps in Home Assistant tag metadata, including replacement writes; preserve existing metadata.
+
 ## [0.5.8] - 2026-11-28
 
 ### Changed
