@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.5.5] - 2026-11-28
+
+### Added
+- Automatically look up complete album track durations from the Apple catalogue for sheet albums and show total runtime alongside release year in the cover-and-title layout.
+- Cache successful durations in sheet metadata and allow retrying missing durations; omit incomplete totals.
+
 ## [0.5.4] - 2026-11-28
 
 ### Changed

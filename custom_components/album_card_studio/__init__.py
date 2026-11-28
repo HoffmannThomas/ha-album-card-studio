@@ -36,6 +36,30 @@ async def search(hass, connection, msg):
     except Exception:
         connection.send_error(msg["id"], "search_failed", "Apple catalogue unavailable")
 
+@websocket_api.websocket_command({vol.Required("type"): "album_card_studio/runtime", vol.Required("apple_id"): vol.All(int, vol.Range(min=1))})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def runtime(hass, connection, msg):
+    entry = hass.data[DOMAIN].get("entry")
+    if entry is None:
+        connection.send_error(msg["id"], "not_loaded", "Configure Album Card Studio first")
+        return
+    settings = {**entry.data, **entry.options}
+    apple_id = msg["apple_id"]
+    try:
+        async with async_get_clientsession(hass).get("https://itunes.apple.com/lookup", params={"id": apple_id, "country": settings["country"], "entity": "song", "limit": 200}, timeout=ClientTimeout(total=20)) as response:
+            response.raise_for_status()
+            data = await response.json(content_type=None)
+        results = data.get("results", [])
+        album = next((r for r in results if r.get("wrapperType") == "collection" and r.get("collectionId") == apple_id), {})
+        tracks = {r["trackId"]: r.get("trackTimeMillis") for r in results if r.get("wrapperType") == "track" and r.get("collectionId") == apple_id and r.get("trackId")}
+        expected = album.get("trackCount")
+        complete = isinstance(expected, int) and expected > 0 and len(tracks) == expected and all(isinstance(t, int) and t > 0 for t in tracks.values())
+        connection.send_result(msg["id"], {"runtime_ms": sum(tracks.values()) if complete else None})
+    except Exception:
+        connection.send_error(msg["id"], "runtime_failed", "Album duration unavailable")
+
+
 def record(hass, kind, message, **details):
     hass.data[DOMAIN]["activity"].appendleft({"time": datetime.now(timezone.utc).isoformat(), "kind": kind, "message": message, **details})
 
@@ -102,6 +126,7 @@ async def async_setup(hass, config):
     hass.data[DOMAIN].setdefault("activity", deque(maxlen=200))
     await hass.http.async_register_static_paths([StaticPathConfig("/album_card_studio_static", str(Path(__file__).parent / "www"), False)])
     websocket_api.async_register_command(hass, search)
+    websocket_api.async_register_command(hass, runtime)
     websocket_api.async_register_command(hass, activity)
     websocket_api.async_register_command(hass, diagnostics)
     websocket_api.async_register_command(hass, programming_pause)
@@ -110,7 +135,7 @@ async def async_setup(hass, config):
 async def async_setup_entry(hass, entry):
     state = hass.data[DOMAIN]
     state["entry"] = entry
-    await panel_custom.async_register_panel(hass, frontend_url_path="album-card-studio", webcomponent_name="album-card-studio-panel", sidebar_title="Album Studio", sidebar_icon="mdi:contactless-payment-circle-outline", module_url="/album_card_studio_static/panel.js?v=0.5.4", require_admin=True)
+    await panel_custom.async_register_panel(hass, frontend_url_path="album-card-studio", webcomponent_name="album-card-studio-panel", sidebar_title="Album Studio", sidebar_icon="mdi:contactless-payment-circle-outline", module_url="/album_card_studio_static/panel.js?v=0.5.5", require_admin=True)
 
     async def scanned(event):
         settings = {**entry.data, **entry.options}
