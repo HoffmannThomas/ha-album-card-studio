@@ -2,11 +2,11 @@
 
 <img src="custom_components/album_card_studio/www/icon.svg" width="96" alt="Album Card Studio icon">
 
-Experimental v0.4.2 for Home Assistant Container. Not live-tested.
+Experimental integration for Home Assistant Container. Not live-tested.
 
 ## Installation
 1. Add https://github.com/HoffmannThomas/ha-album-card-studio as a HACS custom repository (Integration).
-2. Download main and restart Home Assistant.
+2. Download the latest versioned release and restart Home Assistant.
 3. Settings > Devices & services > Add integration > Album Card Studio.
 4. Choose the Alexa media player, catalogue country, command language and automatic NFC playback.
 
