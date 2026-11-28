@@ -10,7 +10,7 @@ class AlbumCardStudioPanel extends HTMLElement {
    if(!this._hass?.user?.is_admin) return Promise.reject(new Error('Administrator access required'));
    return this._hass.callWS(message);
   };
-  frame.src = '/album_card_studio_static/studio.html';
+  frame.src = '/album_card_studio_static/studio.html?v=0.2.1';
   this.append(frame);
  }
 }

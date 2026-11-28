@@ -24,7 +24,7 @@ async def search(hass, connection, msg):
         return
     settings = {**entry.data, **entry.options}
     try:
-        async with async_get_clientsession(hass).get("https://itunes.apple.com/search", params={"term": msg["query"], "country": settings["country"], "media": "music", "entity": "album", "limit": 30}, timeout=ClientTimeout(total=20)) as response:
+        async with async_get_clientsession(hass).get("https://itunes.apple.com/search", params={"term": msg["query"], "country": settings["country"], "media": "music", "entity": "album", "limit": 200}, timeout=ClientTimeout(total=20)) as response:
             response.raise_for_status()
             data = await response.json(content_type=None)
         connection.send_result(msg["id"], data.get("results", []))
@@ -40,7 +40,7 @@ async def async_setup(hass, config):
 async def async_setup_entry(hass, entry):
     state = hass.data[DOMAIN]
     state["entry"] = entry
-    await panel_custom.async_register_panel(hass, frontend_url_path="album-card-studio", webcomponent_name="album-card-studio-panel", sidebar_title="Album Studio", sidebar_icon="mdi:album", module_url="/album_card_studio_static/panel.js?v=0.2.0", require_admin=True)
+    await panel_custom.async_register_panel(hass, frontend_url_path="album-card-studio", webcomponent_name="album-card-studio-panel", sidebar_title="Album Studio", sidebar_icon="mdi:album", module_url="/album_card_studio_static/panel.js?v=0.2.1", require_admin=True)
 
     async def scanned(event):
         settings = {**entry.data, **entry.options}
