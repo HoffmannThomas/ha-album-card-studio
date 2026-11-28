@@ -1,6 +1,6 @@
 # Album Card Studio
 
-Experimental v0.4.0 for Home Assistant Container. Not live-tested.
+Experimental v0.4.1 for Home Assistant Container. Not live-tested.
 
 ## Installation
 1. Add https://github.com/HoffmannThomas/ha-album-card-studio as a HACS custom repository (Integration).
@@ -24,3 +24,6 @@ Add an album to the sheet, select Scan to link and scan an unused card with a sc
 
 ## Adonno NFC writer
 Select the discovered ESPHome write_tag_id action in NFC writer. Optionally enter the reader's Cancel writing button entity ID. Use Write & verify for one album or Program sheet for sequential cards. Remove cards before arming, confirm each overwrite, present the intended card, remove and rescan to verify the expected ID. Registration precedes writing; interrupted writes can leave registered but unprogrammed tags. Verification is based on a matching HA event, not hardware-level readback or scanner identity; avoid scanning other devices during programming. Verification may trigger playback. Cancel on the reader device page if no cancel entity is configured. Reader preference is browser-local. Not hardware-tested.
+
+## Episode ranges
+Open Add episode range, enter series and start/end (up to 100), then Find range. Matches use explicit episode labels or leading numbers followed by punctuation and series text in title/artist. Missing episodes are shown; ambiguous editions require selection. Fill empty stickers adds selected matches in numeric order without overwriting existing slots or duplicating albums already on the sheet. Catalogue search is limited to Apple music albums; tracks within a single album are not supported. Larger ranges can be filled across sheets manually.

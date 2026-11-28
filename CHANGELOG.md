@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+- Find numbered episode ranges and fill empty stickers in order.
+- Preview missing episodes and choose ambiguous editions before filling.
+
 ## 0.4.0
 - Discover ESPHome write_tag_id actions and program individual cards or sheet batches.
 - Confirm overwrite and verify expected tag scan before advancing.
