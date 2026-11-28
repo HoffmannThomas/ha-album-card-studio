@@ -1,17 +1,18 @@
 # Album Card Studio
 
-Experimental v0.1.0 custom integration for Home Assistant Container. Not live-tested.
+Experimental v0.2.0 for Home Assistant Container. Not live-tested.
 
-## Install via HACS
-Add https://github.com/HoffmannThomas/ha-album-card-studio as a custom repository, category Integration. Download the default branch. Add the following to configuration.yaml and restart Home Assistant:
+## Installation
+1. Add https://github.com/HoffmannThomas/ha-album-card-studio as a HACS custom repository (Integration).
+2. Download main and restart Home Assistant.
+3. Settings > Devices & services > Add integration > Album Card Studio.
+4. Choose the Alexa media player, catalogue country, command language and automatic NFC playback.
 
-```yaml
-album_card_studio:
-```
+No YAML or separate automation required. If upgrading from v0.1.0, remove the old album_card_studio YAML entry and disable the old Album Studio automation to avoid duplicate playback. Existing Album: tags are handled by the built-in listener when enabled; disable other overlapping automations as appropriate. Options are editable via Configure.
 
-Open Album Studio in the administrator sidebar. Install examples/automation.yaml using the automation editor (adjust media_player.ava if needed). Search albums, select stickers, register tags and print at A4, 100%, no margins, no headers or footers, background graphics enabled. Test on plain paper first. Use Settings > Tags in the iPhone Companion App to write the registered tags. No direct NFC writing from the panel.
+Open Album Studio in the administrator sidebar. Search albums, register tags and print at A4, 100%, no margins or headers/footers. Test on plain paper. Write cards via Settings > Tags in the iPhone Companion App.
 
-Default sheet: 80 x 50 mm, 15 mm horizontal gap, 5 mm vertical gap, left 18 mm, top 15 mm, 2 columns, 5 rows. Album artwork is retrieved from Apple; use only artwork you have permission to print. Registration uses HA tag WebSocket commands; compatibility needs live verification. Current sheet is browser-local; registered library is stored in HA tag descriptions. No additional token required.
+Default sheet: 80 x 50 mm, gaps 15/5 mm, left 18 mm, top 15 mm, 2 columns, 5 rows. Registered library is stored in HA tags; sheet is browser-local. Artwork is retrieved from Apple; print only artwork you have permission to use.
 
 ## Limitations
-YAML setup, English interface, no permanent artwork cache, no published GitHub release yet. Back up your HA configuration before testing. Report errors with HA version and logs (remove secrets).
+Experimental, no live HA or HACS validation yet. Studio panel remains English; setup is translated into German and English. No direct iPhone NFC writing or permanent artwork cache. Playback uses Apple Music and Alexa custom media commands. Back up configuration before testing.

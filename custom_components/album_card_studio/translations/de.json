@@ -1,0 +1,32 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Album Card Studio einrichten",
+        "description": "Wähle Alexa und den Apple-Music-Katalog.",
+        "data": {
+          "player": "Wiedergabegerät",
+          "country": "Katalogland",
+          "language": "Befehlssprache",
+          "automatic_playback": "Automatische NFC-Wiedergabe"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Bereits eingerichtet"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Einstellungen",
+        "data": {
+          "player": "Wiedergabegerät",
+          "country": "Katalogland",
+          "language": "Befehlssprache",
+          "automatic_playback": "Automatische NFC-Wiedergabe"
+        }
+      }
+    }
+  }
+}

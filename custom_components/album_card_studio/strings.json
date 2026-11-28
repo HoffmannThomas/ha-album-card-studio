@@ -1,0 +1,32 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up Album Card Studio",
+        "description": "Choose your Alexa player and Apple Music catalogue.",
+        "data": {
+          "player": "Playback device",
+          "country": "Catalogue country",
+          "language": "Command language",
+          "automatic_playback": "Automatic NFC playback"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Already configured"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Settings",
+        "data": {
+          "player": "Playback device",
+          "country": "Catalogue country",
+          "language": "Command language",
+          "automatic_playback": "Automatic NFC playback"
+        }
+      }
+    }
+  }
+}
