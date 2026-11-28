@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-11-28
+
+### Changed
+- Refresh all six tabs with consistent navigation, spacing, primary actions and responsive layouts.
+- Add collection metrics and direct create-card action, collapsible sheet settings, selectable sheet rows and print-to-writer shortcut.
+- Improve writer field grouping, routing layout, diagnostic readability and activity empty state.
+- Preserve print dimensions and existing NFC and playback behavior.
+
 ## [0.7.0] - 2026-11-28
 
 ### Added
