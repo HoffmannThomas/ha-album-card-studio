@@ -32,5 +32,5 @@ class AlbumCardStudioConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 class AlbumCardStudioOptionsFlow(config_entries.OptionsFlow):
     async def async_step_init(self, user_input=None):
         if user_input is not None:
-            return self.async_create_entry(title="", data=user_input)
+            return self.async_create_entry(title="", data={**self.config_entry.options, **user_input})
         return self.async_show_form(step_id="init", data_schema=schema({**self.config_entry.data, **self.config_entry.options}))

@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-11-28
+
+### Added
+- Configure multiple reader-to-media-player mappings in Diagnostics, including programming-only readers.
+- Preserve legacy global playback until mappings are explicitly saved; ignore unmapped readers thereafter.
+- Scope programming playback suppression to the writer device when uniquely resolved, otherwise retain global safety pause.
+- Preserve routing when changing integration options.
+
 ## [0.5.9] - 2026-11-28
 
 ### Added

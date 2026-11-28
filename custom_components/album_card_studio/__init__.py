@@ -105,20 +105,55 @@ def diagnostics(hass, connection, msg):
     connection.send_result(msg["id"], {"automatic_playback": settings.get("automatic_playback", True) if entry else False, "player": player, "player_state": state.state if state else "missing", "language": settings.get("language"), "play_service": hass.services.has_service("media_player", "play_media"), "writers": writers, "readers": readers, "automations": candidates, "automation_inspection": "best effort; indirect triggers and inaccessible configuration may be missed"})
 
 
-@websocket_api.websocket_command({vol.Required("type"): "album_card_studio/programming_pause", vol.Required("token"): vol.All(str, vol.Length(min=1, max=100)), vol.Required("active"): bool})
+@websocket_api.websocket_command({vol.Required("type"): "album_card_studio/programming_pause", vol.Required("token"): vol.All(str, vol.Length(min=1, max=100)), vol.Required("active"): bool, vol.Optional("reader"): str, vol.Optional("writer"): str})
 @websocket_api.require_admin
 @callback
 def programming_pause(hass, connection, msg):
     pauses = hass.data[DOMAIN].setdefault("programming_pauses", {})
     now = monotonic()
-    for token, deadline in list(pauses.items()):
+    for token, (deadline, reader) in list(pauses.items()):
         if deadline <= now:
             pauses.pop(token, None)
     if msg["active"]:
-        pauses[msg["token"]] = now + 120
+        reader = msg.get("reader")
+        if not reader and msg.get("writer"):
+            matches = []
+            for config_entry in hass.config_entries.async_entries("esphome"):
+                if config_entry.title.lower().replace("-", "_") + "_write_tag_id" == msg["writer"]:
+                    matches.extend(dr.async_entries_for_config_entry(dr.async_get(hass), config_entry.entry_id))
+            if len(matches) == 1:
+                reader = matches[0].id
+        pauses[msg["token"]] = (now + 120, reader)
     else:
         pauses.pop(msg["token"], None)
     connection.send_result(msg["id"], True)
+
+
+def routing_devices(hass):
+    registry = dr.async_get(hass)
+    return [{"id": d.id, "name": d.name_by_user or d.name or d.id} for d in registry.devices.values()]
+
+
+@websocket_api.websocket_command({vol.Required("type"): "album_card_studio/routing", vol.Optional("routes"): {str: str}})
+@websocket_api.require_admin
+@callback
+def routing(hass, connection, msg):
+    entry = hass.data[DOMAIN].get("entry")
+    if entry is None:
+        connection.send_error(msg["id"], "not_loaded", "Configure Album Card Studio first")
+        return
+    devices = routing_devices(hass)
+    players = [{"id": s.entity_id, "name": s.name} for s in hass.states.async_all("media_player")]
+    if "routes" in msg:
+        routes = msg["routes"]
+        known = {d["id"] for d in devices}
+        targets = {p["id"] for p in players}
+        if any(d not in known or (p and p not in targets) for d, p in routes.items()):
+            connection.send_error(msg["id"], "invalid_route", "Unknown reader or media player")
+            return
+        hass.config_entries.async_update_entry(entry, options={**entry.options, "reader_routes": routes})
+    settings = {**entry.data, **entry.options}
+    connection.send_result(msg["id"], {"devices": devices, "players": players, "routes": settings.get("reader_routes", {}), "configured": "reader_routes" in settings, "default_player": settings.get("player")})
 
 
 async def async_setup(hass, config):
@@ -130,17 +165,23 @@ async def async_setup(hass, config):
     websocket_api.async_register_command(hass, activity)
     websocket_api.async_register_command(hass, diagnostics)
     websocket_api.async_register_command(hass, programming_pause)
+    websocket_api.async_register_command(hass, routing)
     return True
 
 async def async_setup_entry(hass, entry):
     state = hass.data[DOMAIN]
     state["entry"] = entry
-    await panel_custom.async_register_panel(hass, frontend_url_path="album-card-studio", webcomponent_name="album-card-studio-panel", sidebar_title="Album Studio", sidebar_icon="mdi:contactless-payment-circle-outline", module_url="/album_card_studio_static/panel.js?v=0.5.9", require_admin=True)
+    await panel_custom.async_register_panel(hass, frontend_url_path="album-card-studio", webcomponent_name="album-card-studio-panel", sidebar_title="Album Studio", sidebar_icon="mdi:contactless-payment-circle-outline", module_url="/album_card_studio_static/panel.js?v=0.6.0", require_admin=True)
 
     async def scanned(event):
         settings = {**entry.data, **entry.options}
         record(hass, "scan", "Tag scanned", tag_id=event.data.get("tag_id"), name=event.data.get("name"), device_id=event.data.get("device_id"))
-        if any(deadline > monotonic() for deadline in state.get("programming_pauses", {}).values()):
+        device_id = event.data.get("device_id")
+        routes = settings.get("reader_routes")
+        player = settings.get("player") if routes is None else routes.get(device_id)
+        if not player:
+            return
+        if any(deadline > monotonic() and (reader is None or reader == device_id) for deadline, reader in state.get("programming_pauses", {}).values()):
             record(hass, "scan", "Playback suppressed during programming", tag_id=event.data.get("tag_id"), name=event.data.get("name"))
             return
         if not settings.get("automatic_playback", True):
@@ -153,10 +194,10 @@ async def async_setup_entry(hass, entry):
             return
         command = f"Spiele das Album {album} auf Apple Music" if settings["language"] == "de" else f"Play the album {album} on Apple Music"
         try:
-            await hass.services.async_call("media_player", "play_media", {"entity_id": settings["player"], "media": {"media_content_id": command, "media_content_type": "custom", "metadata": {}}}, blocking=True)
-            record(hass, "playback", "Playback command accepted", name=name, player=settings["player"])
+            await hass.services.async_call("media_player", "play_media", {"entity_id": player, "media": {"media_content_id": command, "media_content_type": "custom", "metadata": {}}}, blocking=True)
+            record(hass, "playback", "Playback command accepted", name=name, player=player, device_id=device_id)
         except Exception as exc:
-            record(hass, "error", "Playback command failed", name=name, player=settings.get("player"), error=type(exc).__name__)
+            record(hass, "error", "Playback command failed", name=name, player=player, device_id=device_id, error=type(exc).__name__)
             _LOGGER.exception("Album playback failed")
 
     entry.async_on_unload(hass.bus.async_listen("tag_scanned", scanned))
