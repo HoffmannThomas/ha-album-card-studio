@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.2
+- Add original NFC music card logo to Studio header and README; update sidebar icon.
+
 ## 0.4.1
 - Find numbered episode ranges and fill empty stickers in order.
 - Preview missing episodes and choose ambiguous editions before filling.

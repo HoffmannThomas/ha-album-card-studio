@@ -1,6 +1,8 @@
 # Album Card Studio
 
-Experimental v0.4.1 for Home Assistant Container. Not live-tested.
+<img src="custom_components/album_card_studio/www/icon.svg" width="96" alt="Album Card Studio icon">
+
+Experimental v0.4.2 for Home Assistant Container. Not live-tested.
 
 ## Installation
 1. Add https://github.com/HoffmannThomas/ha-album-card-studio as a HACS custom repository (Integration).
