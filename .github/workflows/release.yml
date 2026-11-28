@@ -1,0 +1,41 @@
+name: Publish integration release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: album-card-studio-release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate and read version
+        id: version
+        shell: bash
+        run: |
+          python -m compileall -q custom_components
+          python - <<'PY'
+          import json, pathlib, re, os
+          for p in pathlib.Path("custom_components").rglob("*.json"):
+              json.loads(p.read_text())
+          json.loads(pathlib.Path("hacs.json").read_text())
+          version = json.loads(pathlib.Path("custom_components/album_card_studio/manifest.json").read_text())["version"]
+          if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
+              raise SystemExit("Expected semantic version X.Y.Z")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print(f"tag=v{version}", file=out)
+          PY
+      - name: Publish release if missing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $TAG already exists"
+          else
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Album Card Studio $TAG" --generate-notes
+          fi
