@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.4.6] - 2026-11-28
+
+### Changed
+- Display custom Home Assistant device names in the NFC writer dropdown, falling back to original device names or ESPHome action IDs.
+- Preserve the underlying action ID and disambiguate duplicate display names.
+
 ## [0.4.5] - 2026-11-28
 
 ### Added

@@ -96,12 +96,40 @@ async function registerOne(a){if(busy)return;busy=true;try{await register(a);awa
 let writeQueue=[],writeIndex=0,writeRun=0,writeUnsub=null,writeTimer=null,writeActive=false,writeIssued=false;
 const writeStatus=t=>$('writeStatus').textContent=t;
 const action=(domain,service,data)=>window.frameElement.studioAction(domain,service,data);
-function refreshWriters(){
- const select=$('writer'),previous=select.value||localStorage.getItem('albumCardStudioWriter')||'';
- select.replaceChildren();const services=window.frameElement.studioServices();
- for(const service of Object.keys(services).filter(s=>s.endsWith('_write_tag_id')).sort()){const o=el('option','esphome.'+service);o.value=service;select.append(o)}
- if([...select.options].some(o=>o.value===previous))select.value=previous;
- if(!select.options.length)writeStatus('No ESPHome write_tag_id action found. Refresh readers after Home Assistant connects.');
+let writerRefreshSequence=0;
+async function refreshWriters(){
+ const run=++writerRefreshSequence,select=$('writer'),previous=select.value||localStorage.getItem('albumCardStudioWriter')||'';
+ const services=window.frameElement.studioServices();
+ const ids=Object.keys(services).filter(s=>s.endsWith('_write_tag_id')).sort();
+ const populate=labels=>{
+  const selected=select.value||previous;
+  select.replaceChildren();
+  const counts=new Map();
+  for(const id of ids){const label=labels[id]||'esphome.'+id;counts.set(label,(counts.get(label)||0)+1)}
+  for(const id of ids.sort((a,b)=>(labels[a]||a).localeCompare(labels[b]||b))){
+   const label=labels[id]||'esphome.'+id;
+   const o=el('option',counts.get(label)>1?label+' ('+id+')':label);o.value=id;o.title='esphome.'+id;select.append(o);
+  }
+  if(ids.includes(selected))select.value=selected;
+ };
+ populate({});
+ if(!ids.length){writeStatus('No ESPHome write_tag_id action found. Refresh readers after Home Assistant connects.');return}
+ try{
+  const [devices,entities]=await Promise.all([ws({type:'config/device_registry/list'}),ws({type:'config/entity_registry/list'})]);
+  if(run!==writerRefreshSequence)return;
+  const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
+  const labels={};
+  for(const id of ids){
+   const node=norm(id.replace(/_write_tag_id$/,''));
+   const candidates=devices.filter(d=>{
+    const identifiers=(d.identifiers||[]).filter(i=>i[0]==='esphome');
+    if(!identifiers.length)return false;
+    return norm(d.name)===node||identifiers.some(i=>norm(i[1])===node)||entities.some(e=>e.device_id===d.id&&e.platform==='esphome'&&[e.entity_id?.split('.')[1],e.unique_id].some(v=>norm(v).startsWith(node+'_')));
+   });
+   if(candidates.length===1){const d=candidates[0];labels[id]=d.name_by_user||d.name||''}
+  }
+  populate(labels);
+ }catch(e){console.warn('Album Card Studio: reader names unavailable',e)}
 }
 $('refreshWriters').onclick=refreshWriters;
 $('writer').onchange=()=>localStorage.setItem('albumCardStudioWriter',$('writer').value);
