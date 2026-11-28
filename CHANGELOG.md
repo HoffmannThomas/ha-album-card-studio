@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.5.8] - 2026-11-28
+
+### Changed
+- Simplify Cover Studio sheet album rows to album title and Remove action; keep registration and NFC operations in Tags and NFC Writer.
+
 ## [0.5.7] - 2026-11-28
 
 ### Changed
