@@ -131,7 +131,15 @@ def programming_pause(hass, connection, msg):
 
 def routing_devices(hass):
     registry = dr.async_get(hass)
-    return [{"id": d.id, "name": d.name_by_user or d.name or d.id} for d in registry.devices.values()]
+    writers = hass.services.async_services().get("esphome", {})
+    readers = {}
+    for entry in hass.config_entries.async_entries("esphome"):
+        node = entry.title.lower().replace("-", "_")
+        if node + "_write_tag_id" not in writers:
+            continue
+        for device in dr.async_entries_for_config_entry(registry, entry.entry_id):
+            readers[device.id] = {"id": device.id, "name": device.name_by_user or device.name or entry.title}
+    return sorted(readers.values(), key=lambda reader: reader["name"].casefold())
 
 
 @websocket_api.websocket_command({vol.Required("type"): "album_card_studio/routing", vol.Optional("routes"): {str: str}})
@@ -146,7 +154,7 @@ def routing(hass, connection, msg):
     players = [{"id": s.entity_id, "name": s.name} for s in hass.states.async_all("media_player")]
     if "routes" in msg:
         routes = msg["routes"]
-        known = {d["id"] for d in devices}
+        known = {d["id"] for d in devices} | set(({**entry.data, **entry.options}).get("reader_routes", {}))
         targets = {p["id"] for p in players}
         if any(d not in known or (p and p not in targets) for d, p in routes.items()):
             connection.send_error(msg["id"], "invalid_route", "Unknown reader or media player")
@@ -171,7 +179,7 @@ async def async_setup(hass, config):
 async def async_setup_entry(hass, entry):
     state = hass.data[DOMAIN]
     state["entry"] = entry
-    await panel_custom.async_register_panel(hass, frontend_url_path="album-card-studio", webcomponent_name="album-card-studio-panel", sidebar_title="Album Studio", sidebar_icon="mdi:contactless-payment-circle-outline", module_url="/album_card_studio_static/panel.js?v=0.6.0", require_admin=True)
+    await panel_custom.async_register_panel(hass, frontend_url_path="album-card-studio", webcomponent_name="album-card-studio-panel", sidebar_title="Album Studio", sidebar_icon="mdi:contactless-payment-circle-outline", module_url="/album_card_studio_static/panel.js?v=0.6.1", require_admin=True)
 
     async def scanned(event):
         settings = {**entry.data, **entry.options}
