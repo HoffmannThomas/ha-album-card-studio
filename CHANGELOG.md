@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-11-28
+
+### Added
+- Read-only diagnostics for playback settings, media player, ESPHome writers and best-effort tag automation inspection.
+- Local activity log of recent tag scans, accepted playback commands and playback errors, with filters and automatic refresh.
+- Keep up to 200 activity events in memory until Home Assistant restarts.
+
 ## [0.5.0] - 2026-11-28
 
 ### Added
