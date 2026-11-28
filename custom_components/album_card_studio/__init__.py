@@ -8,6 +8,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.components import frontend
 from homeassistant.core import callback
 import logging
+from time import monotonic
 from collections import deque
 from datetime import datetime, timezone
 from homeassistant.helpers import device_registry as dr
@@ -80,6 +81,22 @@ def diagnostics(hass, connection, msg):
     connection.send_result(msg["id"], {"automatic_playback": settings.get("automatic_playback", True) if entry else False, "player": player, "player_state": state.state if state else "missing", "language": settings.get("language"), "play_service": hass.services.has_service("media_player", "play_media"), "writers": writers, "readers": readers, "automations": candidates, "automation_inspection": "best effort; indirect triggers and inaccessible configuration may be missed"})
 
 
+@websocket_api.websocket_command({vol.Required("type"): "album_card_studio/programming_pause", vol.Required("token"): vol.All(str, vol.Length(min=1, max=100)), vol.Required("active"): bool})
+@websocket_api.require_admin
+@callback
+def programming_pause(hass, connection, msg):
+    pauses = hass.data[DOMAIN].setdefault("programming_pauses", {})
+    now = monotonic()
+    for token, deadline in list(pauses.items()):
+        if deadline <= now:
+            pauses.pop(token, None)
+    if msg["active"]:
+        pauses[msg["token"]] = now + 120
+    else:
+        pauses.pop(msg["token"], None)
+    connection.send_result(msg["id"], True)
+
+
 async def async_setup(hass, config):
     hass.data.setdefault(DOMAIN, {})
     hass.data[DOMAIN].setdefault("activity", deque(maxlen=200))
@@ -87,16 +104,20 @@ async def async_setup(hass, config):
     websocket_api.async_register_command(hass, search)
     websocket_api.async_register_command(hass, activity)
     websocket_api.async_register_command(hass, diagnostics)
+    websocket_api.async_register_command(hass, programming_pause)
     return True
 
 async def async_setup_entry(hass, entry):
     state = hass.data[DOMAIN]
     state["entry"] = entry
-    await panel_custom.async_register_panel(hass, frontend_url_path="album-card-studio", webcomponent_name="album-card-studio-panel", sidebar_title="Album Studio", sidebar_icon="mdi:contactless-payment-circle-outline", module_url="/album_card_studio_static/panel.js?v=0.5.3", require_admin=True)
+    await panel_custom.async_register_panel(hass, frontend_url_path="album-card-studio", webcomponent_name="album-card-studio-panel", sidebar_title="Album Studio", sidebar_icon="mdi:contactless-payment-circle-outline", module_url="/album_card_studio_static/panel.js?v=0.5.4", require_admin=True)
 
     async def scanned(event):
         settings = {**entry.data, **entry.options}
         record(hass, "scan", "Tag scanned", tag_id=event.data.get("tag_id"), name=event.data.get("name"), device_id=event.data.get("device_id"))
+        if any(deadline > monotonic() for deadline in state.get("programming_pauses", {}).values()):
+            record(hass, "scan", "Playback suppressed during programming", tag_id=event.data.get("tag_id"), name=event.data.get("name"))
+            return
         if not settings.get("automatic_playback", True):
             return
         name = event.data.get("name")

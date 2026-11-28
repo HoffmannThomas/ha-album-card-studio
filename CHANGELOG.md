@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.5.4] - 2026-11-28
+
+### Changed
+- Simplify NFC Writer with all-sheet or single-album selection, register-only and register-and-write actions, and collapsible advanced settings and history.
+- Temporarily suppress Studio playback during programming using a renewable two-minute backend lease; restore after completion or cancellation acknowledgement.
+- Leave external Home Assistant automations unchanged.
+
 ## [0.5.3] - 2026-11-28
 
 ### Fixed
