@@ -1,0 +1,19 @@
+{
+  "domain": "album_card_studio",
+  "name": "Album Card Studio",
+  "version": "0.1.0",
+  "documentation": "https://github.com/HoffmannThomas/ha-album-card-studio",
+  "issue_tracker": "https://github.com/HoffmannThomas/ha-album-card-studio/issues",
+  "dependencies": [
+    "http",
+    "frontend",
+    "panel_custom",
+    "tag",
+    "websocket_api"
+  ],
+  "codeowners": [
+    "@HoffmannThomas"
+  ],
+  "iot_class": "local_polling",
+  "requirements": []
+}

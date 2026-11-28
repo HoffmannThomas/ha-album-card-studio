@@ -1,0 +1,17 @@
+alias: Tag Album Studio
+mode: restart
+triggers:
+  - trigger: event
+    event_type: tag_scanned
+conditions:
+  - condition: template
+    value_template: "{{ (trigger.event.data.get('name') or '').startswith('Album: ') }}"
+actions:
+  - action: media_player.play_media
+    target:
+      entity_id: media_player.ava
+    data:
+      media:
+        media_content_id: "Spiele das Album {{ trigger.event.data.name[7:] | trim }} auf Apple Music"
+        media_content_type: custom
+        metadata: {}
