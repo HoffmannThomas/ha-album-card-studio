@@ -26,6 +26,11 @@ jobs:
           version = json.loads(pathlib.Path("custom_components/album_card_studio/manifest.json").read_text())["version"]
           if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
               raise SystemExit("Expected semantic version X.Y.Z")
+          changelog = pathlib.Path("CHANGELOG.md").read_text()
+          match = re.search(r"^## \[" + re.escape(version) + r"\][^\n]*\n(.*?)(?=^## |\Z)", changelog, re.M | re.S)
+          if not match or not match.group(1).strip():
+              raise SystemExit(f"Missing changelog entry for {version}")
+          pathlib.Path("release-notes.md").write_text(match.group(1).strip() + "\n")
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
               print(f"tag=v{version}", file=out)
           PY
@@ -37,5 +42,5 @@ jobs:
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Release $TAG already exists"
           else
-            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Album Card Studio $TAG" --generate-notes
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Album Card Studio $TAG" --notes-file release-notes.md
           fi

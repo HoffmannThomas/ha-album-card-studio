@@ -1,34 +1,76 @@
 # Changelog
 
-## 0.4.3
-- Size the embedded Studio panel to the available viewport instead of relying on percentage height in Home Assistant's custom panel wrapper.
-- Recalculate on viewport resize and clean up listeners when disconnected.
+All notable changes to Album Card Studio are documented here.
 
-## 0.4.2
-- Add original NFC music card logo to Studio header and README; update sidebar icon.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/). Earlier entries describe development versions; not all were published as GitHub releases.
 
-## 0.4.1
-- Find numbered episode ranges and fill empty stickers in order.
-- Preview missing episodes and choose ambiguous editions before filling.
+## [Unreleased]
 
-## 0.4.0
-- Discover ESPHome write_tag_id actions and program individual cards or sheet batches.
-- Confirm overwrite and verify expected tag scan before advancing.
-- Optional reader cancel button entity.
+## [0.4.4] - 2026-11-28
 
-## 0.3.0
+### Changed
+- Organize the complete version history into human-readable Added, Changed and Fixed sections.
+- Publish the matching changelog entry as GitHub release notes for HACS users.
+- Require a non-empty changelog entry before automatically publishing a new version.
+
+## [0.4.3]
+
+### Fixed
+- Address the collapsed Studio iframe and large empty grey area by sizing the panel to the available viewport.
+- Recalculate panel height when the browser viewport changes and remove resize listeners when disconnected.
+
+## [0.4.2]
+
+### Added
+- Original NFC music card logo in the Studio header, browser favicon and repository README.
+
+### Changed
+- Update the Home Assistant sidebar icon to a contactless symbol.
+
+## [0.4.1]
+
+### Added
+- Search numbered audiobook and Hörspiel episode ranges (up to 100 episodes).
+- Preview missing episodes and choose between ambiguous catalogue editions.
+- Fill empty sticker positions in numeric order without overwriting existing cards or duplicating albums on the current sheet.
+
+## [0.4.0]
+
+### Added
+- Discover and select ESPHome NFC writer actions.
+- Program individual NFC cards or sequential sheet batches.
+- Require overwrite confirmation and a matching tag scan before advancing.
+- Optional reader cancel-writing button configuration.
+
+## [0.3.0]
+
+### Added
+- Filter Home Assistant tags, view IDs and last scan information, and reprint album cards.
+- Link a scanned unused tag to a sheet album with explicit confirmation.
+
+### Changed
 - Compact controls and cleaner desktop layout.
-- Filterable HA tag management with counts, IDs, last scan and reprint.
-- Link an unused scanned tag to a sheet album with explicit confirmation.
 
-## 0.2.1
-- Search sorting by relevance, natural title, artist and year; remember selection.
+## [0.2.1]
+
+### Added
+- Sort catalogue results by relevance, natural title order, artist or release year.
+- Remember the preferred sorting mode.
+
+### Changed
 - Request up to 200 catalogue results.
 
-## 0.2.0
-- UI config flow and options, English/German setup translations.
-- Built-in optional NFC playback and configurable catalogue/player/language.
-- Remove YAML setup requirement.
+## [0.2.0]
 
-## 0.1.0
-Initial experimental integration.
+### Added
+- Native Home Assistant configuration and options flows.
+- English and German setup translations.
+- Optional built-in NFC playback and configurable catalogue, player and language.
+
+### Changed
+- Remove the manual YAML setup requirement.
+
+## [0.1.0]
+
+### Added
+- Initial experimental Album Card Studio integration.
