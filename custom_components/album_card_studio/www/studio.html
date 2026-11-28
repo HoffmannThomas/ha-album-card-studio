@@ -115,13 +115,15 @@ async function refreshWriters(){
  populate({});
  if(!ids.length){writeStatus('No ESPHome write_tag_id action found. Refresh readers after Home Assistant connects.');return}
  try{
-  const [devices,entities]=await Promise.all([ws({type:'config/device_registry/list'}),ws({type:'config/entity_registry/list'})]);
+  const [devices,entities,entries]=await Promise.all([ws({type:'config/device_registry/list'}),ws({type:'config/entity_registry/list'}).catch(()=>[]),ws({type:'config_entries/get',domain:'esphome'}).catch(()=>[])]);
   if(run!==writerRefreshSequence)return;
   const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
   const labels={};
   for(const id of ids){
    const node=norm(id.replace(/_write_tag_id$/,''));
-   const candidates=devices.filter(d=>{
+   const entryIds=new Set(entries.filter(e=>e.domain==='esphome'&&norm(e.title)===node).map(e=>e.entry_id));
+   const linked=devices.filter(d=>(d.config_entries||[]).some(e=>entryIds.has(e)));
+   const candidates=linked.length===1?linked:devices.filter(d=>{
     const identifiers=(d.identifiers||[]).filter(i=>i[0]==='esphome');
     if(!identifiers.length)return false;
     return norm(d.name)===node||identifiers.some(i=>norm(i[1])===node)||entities.some(e=>e.device_id===d.id&&e.platform==='esphome'&&[e.entity_id?.split('.')[1],e.unique_id].some(v=>norm(v).startsWith(node+'_')));

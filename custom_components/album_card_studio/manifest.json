@@ -1,7 +1,7 @@
 {
   "domain": "album_card_studio",
   "name": "Album Card Studio",
-  "version": "0.4.6",
+  "version": "0.4.7",
   "documentation": "https://github.com/HoffmannThomas/ha-album-card-studio",
   "issue_tracker": "https://github.com/HoffmannThomas/ha-album-card-studio/issues",
   "dependencies": [

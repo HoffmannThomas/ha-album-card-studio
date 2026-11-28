@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.4.7] - 2026-11-28
+
+### Fixed
+- Resolve NFC writer aliases through ESPHome configuration entry titles and their linked devices, before falling back to registry name matching.
+- Keep device name discovery working when optional entity registry lookup fails.
+
 ## [0.4.6] - 2026-11-28
 
 ### Changed
