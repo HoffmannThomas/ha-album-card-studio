@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-28
+
+### Added
+- Separate Tags, Cover Studio and NFC Writer workspaces with shared sheet state.
+- Continue directly from cover creation to NFC programming; reprints and replacement writes open the relevant workspace.
+
+### Changed
+- Open the tag overview by default and expand its list to use the available space.
+- Keep scan-link controls in the writer workspace and hide navigation when printing.
+
 ## [0.4.7] - 2026-11-28
 
 ### Fixed
