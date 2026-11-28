@@ -1,6 +1,6 @@
 # Album Card Studio
 
-Experimental v0.3.0 for Home Assistant Container. Not live-tested.
+Experimental v0.4.0 for Home Assistant Container. Not live-tested.
 
 ## Installation
 1. Add https://github.com/HoffmannThomas/ha-album-card-studio as a HACS custom repository (Integration).
@@ -21,3 +21,6 @@ Search results can be sorted by relevance, natural title order (2 before 10), ar
 
 ## Desktop scanner workflow
 Add an album to the sheet, select Scan to link and scan an unused card with a scanner that emits Home Assistant tag_scanned events. Confirm the detected ID. This associates the scanner's reported ID; it does not write NFC memory. iPhone Companion App writing remains a separate workflow using Register tag and Settings > Tags. Tag management lists album or all HA tags, IDs, last scan and reprint for Studio metadata. Existing named tags are protected from overwrite. Scanner and iPhone may report different IDs; verify with your hardware.
+
+## Adonno NFC writer
+Select the discovered ESPHome write_tag_id action in NFC writer. Optionally enter the reader's Cancel writing button entity ID. Use Write & verify for one album or Program sheet for sequential cards. Remove cards before arming, confirm each overwrite, present the intended card, remove and rescan to verify the expected ID. Registration precedes writing; interrupted writes can leave registered but unprogrammed tags. Verification is based on a matching HA event, not hardware-level readback or scanner identity; avoid scanning other devices during programming. Verification may trigger playback. Cancel on the reader device page if no cancel entity is configured. Reader preference is browser-local. Not hardware-tested.

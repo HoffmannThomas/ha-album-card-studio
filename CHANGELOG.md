@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0
+- Discover ESPHome write_tag_id actions and program individual cards or sheet batches.
+- Confirm overwrite and verify expected tag scan before advancing.
+- Optional reader cancel button entity.
+
 ## 0.3.0
 - Compact controls and cleaner desktop layout.
 - Filterable HA tag management with counts, IDs, last scan and reprint.
