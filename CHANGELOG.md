@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.3
+- Size the embedded Studio panel to the available viewport instead of relying on percentage height in Home Assistant's custom panel wrapper.
+- Recalculate on viewport resize and clean up listeners when disconnected.
+
 ## 0.4.2
 - Add original NFC music card logo to Studio header and README; update sidebar icon.
 

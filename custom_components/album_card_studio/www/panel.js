@@ -1,11 +1,21 @@
 class AlbumCardStudioPanel extends HTMLElement {
  set hass(value) { this._hass = value; }
  connectedCallback() {
-  if(this.firstChild) return;
+  if(this.firstChild) { if(this._resize){window.addEventListener('resize',this._resize);window.visualViewport?.addEventListener('resize',this._resize);requestAnimationFrame(this._resize);} return; }
   const frame = document.createElement('iframe');
   frame.title = 'Album Card Studio';
-  frame.style.cssText = 'border:0;width:100%;height:100%;display:block;background:transparent';
-  this.style.cssText = 'display:block;height:100%;min-height:0;';
+  frame.style.cssText = 'border:0;width:100%;height:100%;display:block;background:transparent;flex:1;min-height:0';
+  this.style.cssText = 'display:flex;flex-direction:column;width:100%;min-height:0;overflow:hidden;';
+  const resize = () => {
+   const top = this.getBoundingClientRect().top;
+   const height = Math.max(0, (window.visualViewport?.height || window.innerHeight) - Math.max(0, top));
+   this.style.height = height + 'px';
+   frame.style.height = height + 'px';
+  };
+  this._resize = resize;
+  window.addEventListener('resize', resize);
+  window.visualViewport?.addEventListener('resize', resize);
+  requestAnimationFrame(resize);
   frame.studioCall = message => {
    if(!this._hass?.user?.is_admin) return Promise.reject(new Error('Administrator access required'));
    return this._hass.callWS(message);
@@ -19,8 +29,10 @@ class AlbumCardStudioPanel extends HTMLElement {
    if(!this._hass?.user?.is_admin) return Promise.reject(new Error('Administrator access required'));
    return this._hass.callService(domain, service, data);
   };
-  frame.src = '/album_card_studio_static/studio.html?v=0.4.2';
+  frame.src = '/album_card_studio_static/studio.html?v=0.4.3';
   this.append(frame);
+  requestAnimationFrame(resize);
  }
+ disconnectedCallback(){if(this._resize){window.removeEventListener('resize',this._resize);window.visualViewport?.removeEventListener('resize',this._resize);}}
 }
 customElements.define('album-card-studio-panel', AlbumCardStudioPanel);
