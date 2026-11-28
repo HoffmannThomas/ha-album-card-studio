@@ -19,7 +19,7 @@ _LOGGER = logging.getLogger(__name__)
 DOMAIN = "album_card_studio"
 
 
-@websocket_api.websocket_command({vol.Required("type"): "album_card_studio/search", vol.Required("query"): vol.All(str, vol.Length(min=1, max=200))})
+@websocket_api.websocket_command({vol.Required("type"): "album_card_studio/search", vol.Required("query"): vol.All(str, vol.Length(min=1, max=200)), vol.Optional("kind", default="album"): vol.In(["album", "podcast", "episode"])})
 @websocket_api.require_admin
 @websocket_api.async_response
 async def search(hass, connection, msg):
@@ -28,8 +28,9 @@ async def search(hass, connection, msg):
         connection.send_error(msg["id"], "not_loaded", "Configure Album Card Studio first")
         return
     settings = {**entry.data, **entry.options}
+    kind = msg["kind"]
     try:
-        async with async_get_clientsession(hass).get("https://itunes.apple.com/search", params={"term": msg["query"], "country": settings["country"], "media": "music", "entity": "album", "limit": 200}, timeout=ClientTimeout(total=20)) as response:
+        async with async_get_clientsession(hass).get("https://itunes.apple.com/search", params={"term": msg["query"], "country": settings["country"], "media": "music" if kind == "album" else "podcast", "entity": {"album": "album", "podcast": "podcast", "episode": "podcastEpisode"}[kind], "limit": 200}, timeout=ClientTimeout(total=20)) as response:
             response.raise_for_status()
             data = await response.json(content_type=None)
         connection.send_result(msg["id"], data.get("results", []))
@@ -179,7 +180,7 @@ async def async_setup(hass, config):
 async def async_setup_entry(hass, entry):
     state = hass.data[DOMAIN]
     state["entry"] = entry
-    await panel_custom.async_register_panel(hass, frontend_url_path="album-card-studio", webcomponent_name="album-card-studio-panel", sidebar_title="Album Studio", sidebar_icon="mdi:contactless-payment-circle-outline", module_url="/album_card_studio_static/panel.js?v=0.6.1", require_admin=True)
+    await panel_custom.async_register_panel(hass, frontend_url_path="album-card-studio", webcomponent_name="album-card-studio-panel", sidebar_title="Album Studio", sidebar_icon="mdi:contactless-payment-circle-outline", module_url="/album_card_studio_static/panel.js?v=0.7.0", require_admin=True)
 
     async def scanned(event):
         settings = {**entry.data, **entry.options}
@@ -195,12 +196,33 @@ async def async_setup_entry(hass, entry):
         if not settings.get("automatic_playback", True):
             return
         name = event.data.get("name")
-        if not isinstance(name, str) or not name.startswith("Album: "):
+        if not isinstance(name, str):
             return
-        album = name[7:].strip()
-        if not album:
+        prefix, sep, title = name.partition(": ")
+        if not sep or not title.strip():
             return
-        command = f"Spiele das Album {album} auf Apple Music" if settings["language"] == "de" else f"Play the album {album} on Apple Music"
+        de = settings["language"] == "de"
+        if prefix == "Album":
+            command = f"Spiele das Album {title} auf Apple Music" if de else f"Play the album {title} on Apple Music"
+        elif prefix == "Playlist":
+            command = f"Spiele die Playlist {title} auf Apple Music" if de else f"Play the playlist {title} on Apple Music"
+        elif prefix == "Podcast":
+            command = f"Spiele den Podcast {title} auf Apple Podcasts" if de else f"Play the podcast {title} on Apple Podcasts"
+        elif prefix == "Episode":
+            show, separator, date = title.rpartition(" | ")
+            if not separator:
+                return
+            try:
+                dt = datetime.strptime(date, "%Y-%m-%d")
+            except ValueError:
+                return
+            months = ("Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember")
+            day = f"{dt.day}. {months[dt.month-1]} {dt.year}" if de else dt.strftime("%B %d, %Y")
+            command = f"Spiele die Folge vom {day} von {show} auf Apple Podcasts" if de else f"Play the episode of {show} from {day} on Apple Podcasts"
+        elif prefix == "Audio command":
+            command = title
+        else:
+            return
         try:
             await hass.services.async_call("media_player", "play_media", {"entity_id": player, "media": {"media_content_id": command, "media_content_type": "custom", "metadata": {}}}, blocking=True)
             record(hass, "playback", "Playback command accepted", name=name, player=player, device_id=device_id)

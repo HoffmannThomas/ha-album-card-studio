@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-11-28
+
+### Added
+- Apple Podcasts show search and experimental episode search, with publication-date Alexa commands.
+- Manual Apple Music playlist cards and optional custom Alexa commands; no Apple Music developer token required.
+- Typed audio tags in existing registration, writing and playback routing workflows; preserve legacy album tags.
+
 ## [0.6.1] - 2026-11-28
 
 ### Changed
