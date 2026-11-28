@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.5.6] - 2026-11-28
+
+### Changed
+- Open the card confirmation automatically after Register & write and after each verified card; arm the reader directly after confirmation.
+- Cancelling the confirmation stops the batch and releases the Studio playback pause.
+
 ## [0.5.5] - 2026-11-28
 
 ### Added

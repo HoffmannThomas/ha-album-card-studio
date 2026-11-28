@@ -188,13 +188,15 @@ async function startWriting(albums){
 }
 function nextPrompt(){
  if(writeIndex>=writeQueue.length){writeActive=false;endPause();writerLock(false);$('writeNext').hidden=true;$('writeCancel').hidden=true;writerPhase('done','Batch complete',writeIndex+' cards verified by matching scan.');return}
- $('writeNext').hidden=false;$('writeNext').textContent='Arm writer for card '+(writeIndex+1);writerPhase('idle','Card '+(writeIndex+1)+' of '+writeQueue.length,writeQueue[writeIndex].title+' — remove all cards from '+$('writer').selectedOptions[0].textContent+', then arm the writer.');
+ $('writeNext').hidden=true;writerPhase('idle','Card '+(writeIndex+1)+' of '+writeQueue.length,writeQueue[writeIndex].title+' — remove all cards from '+$('writer').selectedOptions[0].textContent+' before confirming.');
+ const run=writeRun;setTimeout(()=>{if(run===writeRun&&writeActive&&!busy)programNextCard()},0);
 }
 $('batchWrite').onclick=()=>startWriting(Object.entries(slots).filter(([n])=>+n<count()).sort((a,b)=>+a[0]-+b[0]).map(([,a])=>a));
-$('writeNext').onclick=async()=>{
+async function programNextCard(){
  if(!writeActive||busy||writerBlocked)return;
  const album=writeQueue[writeIndex],service=$('writer').value;
- if(!service||!confirm('Program '+album.title+'? This overwrites NFC contents of the next card presented. Use a blank or intentionally replaceable card.')){writeStatus('Not armed. Confirm when ready.');return}
+ if(!service){await cancelWriting('No reader selected');return}
+ if(!confirm('Card '+(writeIndex+1)+' of '+writeQueue.length+' — '+album.title+'\n\nRemove all cards from '+$('writer').selectedOptions[0].textContent+' before pressing OK. The reader will arm automatically. The next card presented will be overwritten. Use a blank or intentionally replaceable card.')){await cancelWriting('Programming cancelled');return}
  const run=++writeRun;busy=true;$('writeNext').hidden=true;
  try{
  writerPhase('working','Registering tag','Checking or creating the Home Assistant tag for '+album.title+'…');
@@ -214,7 +216,7 @@ $('writeNext').onclick=async()=>{
  armed=true;writerPhase('working','Reader command accepted','Place the intended card on the reader now. Remove it after the reader signals writing, then present it again to verify. Studio playback is paused; external automations may still run.');writerCountdown();
  writeTimer=setTimeout(()=>{if(run===writeRun)cancelWriting('Verification timed out')},90000);
  }catch(e){if(run!==writeRun)return;const issued=writeIssued;await cancelWriting('Programming failed');writerPhase('error','Programming failed',(e.message||String(e))+(issued?' — cancel writing on the reader before retrying.':' — registration may already exist; retry when ready.'))}
-};
+}
 setTimeout(refreshWriters,500);
 let libraryTags=[], pendingScan=null, unsubscribeScan=null, scanTimer=null, scanGeneration=0;
 function cancelScan(message='Scan cancelled'){scanGeneration++;pendingScan=null;clearTimeout(scanTimer);if(unsubscribeScan){unsubscribeScan();unsubscribeScan=null}$('cancelScan').hidden=true;$('scanStatus').textContent=message}
