@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.5.7] - 2026-11-28
+
+### Changed
+- Use full-width compact tag rows with inline actions, registration status and separate last-scan column.
+- Include unregistered sheet albums in the tag overview with registration actions and counts; retain mobile wrapping.
+
 ## [0.5.6] - 2026-11-28
 
 ### Changed
