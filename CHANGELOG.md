@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-11-28
+
+### Changed
+- Guided NFC writer feedback with explicit registration, command acceptance and scan verification stages, batch progress, countdown and timestamped session history.
+- Explain missing readers, empty sheets, mismatched scans and errors.
+- Lock reader selection during programming and require acknowledgement of manual hardware cancellation after interrupted writes.
+
+### Fixed
+- Prevent silent returns when starting an unavailable writer or empty batch.
+
 ## [0.5.1] - 2026-11-28
 
 ### Added
