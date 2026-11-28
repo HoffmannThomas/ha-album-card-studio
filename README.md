@@ -1,6 +1,6 @@
 # Album Card Studio
 
-Experimental v0.2.1 for Home Assistant Container. Not live-tested.
+Experimental v0.3.0 for Home Assistant Container. Not live-tested.
 
 ## Installation
 1. Add https://github.com/HoffmannThomas/ha-album-card-studio as a HACS custom repository (Integration).
@@ -18,3 +18,6 @@ Default sheet: 80 x 50 mm, gaps 15/5 mm, left 18 mm, top 15 mm, 2 columns, 5 row
 Experimental, no live HA or HACS validation yet. Studio panel remains English; setup is translated into German and English. No direct iPhone NFC writing or permanent artwork cache. Playback uses Apple Music and Alexa custom media commands. Back up configuration before testing.
 
 Search results can be sorted by relevance, natural title order (2 before 10), artist or release year. The search uses the Apple music album catalogue, not a dedicated audiobook catalogue; up to 200 matches are requested.
+
+## Desktop scanner workflow
+Add an album to the sheet, select Scan to link and scan an unused card with a scanner that emits Home Assistant tag_scanned events. Confirm the detected ID. This associates the scanner's reported ID; it does not write NFC memory. iPhone Companion App writing remains a separate workflow using Register tag and Settings > Tags. Tag management lists album or all HA tags, IDs, last scan and reprint for Studio metadata. Existing named tags are protected from overwrite. Scanner and iPhone may report different IDs; verify with your hardware.
