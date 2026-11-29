@@ -271,7 +271,7 @@ async def async_setup(hass, config):
 async def async_setup_entry(hass, entry):
     state = hass.data[DOMAIN]
     state["entry"] = entry
-    await panel_custom.async_register_panel(hass, frontend_url_path="album-card-studio", webcomponent_name="album-card-studio-panel", sidebar_title="Album Studio", sidebar_icon="mdi:contactless-payment-circle-outline", module_url="/album_card_studio_static/panel.js?v=0.8.0", require_admin=True)
+    await panel_custom.async_register_panel(hass, frontend_url_path="album-card-studio", webcomponent_name="album-card-studio-panel", sidebar_title="Album Studio", sidebar_icon="mdi:contactless-payment-circle-outline", module_url="/album_card_studio_static/panel.js?v=0.9.0", require_admin=True)
 
     async def scanned(event):
         settings = {**entry.data, **entry.options}

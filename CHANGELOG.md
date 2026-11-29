@@ -6,6 +6,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-11-29
+
+### Added
+- Browse the 20 newest episodes of an Apple Podcasts show and fill stickers from an inclusive publication-date range. Create cards that always request the latest episode or cards for a specific episode.
+- English and German Studio interface and setup options.
+- Automation references and search by automation name in **All HA tags**.
+- Playwright smoke checks for simulated Home Assistant and an optional read-only live check.
+
+### Changed
+- Use compact mobile navigation, a selectable sticker grid on narrower screens, and a smaller desktop print preview beside the Cover Studio controls.
+- Show NFC registration, writing, and re-read verification in a dedicated progress panel. Wait for the operator before starting the next card.
+- Use icon-only tag actions. Unregister a tag while keeping its sheet card, or permanently remove both.
+- Save playback routing edits from an inline table, with a retry option if saving fails.
+- Summarize playback setup, NFC hardware, and tag automations in Diagnostics.
+
 ## [0.8.0] - 2026-11-28
 
 ### Changed
