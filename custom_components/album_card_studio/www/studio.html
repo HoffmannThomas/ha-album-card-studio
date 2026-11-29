@@ -1,12 +1,12 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Album Card Studio</title><link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
-*{box-sizing:border-box}body{font:15px system-ui;margin:0;background:#eef1f5;color:#182536}header,section{padding:16px}header{background:#172536;color:white}main{display:grid;grid-template-columns:minmax(280px,380px) 1fr;gap:16px;padding:16px}section{background:white;border-radius:8px;margin-bottom:12px}button,input,select{font:inherit;padding:8px;margin:3px;max-width:100%}button{cursor:pointer}#results,#library{max-height:360px;overflow:auto}.entry{display:flex;align-items:center;gap:8px;border-bottom:1px solid #ddd;padding:8px;flex-wrap:wrap}.entry img{width:50px;height:50px;object-fit:contain}.entry span{flex:1;min-width:100px}#preview{overflow:auto;background:#dce1e8;padding:12px}#paper{width:210mm;height:297mm;position:relative;background:white;transform-origin:top left}.slot{position:absolute;border:1px dashed #aaa;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}.active{outline:2px solid #1688cc}.slot img{width:100%;height:100%;object-fit:contain}.info{display:flex;align-items:center;background:#172536;color:white;width:100%;height:100%;padding:2mm;gap:2mm}.info img{width:58%;height:100%;object-fit:contain}.info div{font-size:9pt;overflow-wrap:anywhere;min-width:0}.info small{font-size:7.5pt}#settings label{display:inline-block;width:48%;font-size:12px}#settings input{width:90%}@media(max-width:850px){main{display:block}}@page{size:A4 portrait;margin:0}@media print{html,body{width:210mm;height:297mm;margin:0;background:white}header,aside,.toolbar{display:none!important}main,article,#preview{display:block;margin:0;padding:0;overflow:visible;background:white}#paper{transform:none!important}.slot{border:0;outline:0}.empty{visibility:hidden}.calibrate .slot{visibility:visible;border:.25mm solid black}.calibrate .slot>*{visibility:hidden}.info{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+*{box-sizing:border-box}body{font:15px system-ui;margin:0;background:#eef1f5;color:#182536}header,section{padding:16px}header{background:#172536;color:white}main{display:grid;grid-template-columns:minmax(280px,380px) 1fr;gap:16px;padding:16px}section{background:white;border-radius:8px;margin-bottom:12px}button,input,select{font:inherit;padding:8px;margin:3px;max-width:100%}button{cursor:pointer}#results,#library{max-height:360px;overflow:auto}.entry{display:flex;align-items:center;gap:8px;border-bottom:1px solid #ddd;padding:8px;flex-wrap:wrap}.entry img{width:50px;height:50px;object-fit:contain}.entry span{flex:1;min-width:100px}#preview{overflow:auto;background:#dce1e8;padding:12px}#paper{width:210mm;height:297mm;position:relative;background:white;transform-origin:top left}.slot{position:absolute;border:1px dashed #aaa;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}.active{outline:2px solid #1688cc}.slot img{width:100%;height:100%;object-fit:contain}.info{display:flex;align-items:center;background:#172536;color:white;width:100%;height:100%;padding:2mm;gap:2mm}.info img{width:58%;height:100%;object-fit:contain}.info div{font-size:9pt;overflow-wrap:anywhere;min-width:0}.info small{font-size:7.5pt}#settings label{display:inline-block;width:48%;font-size:12px}#settings input{width:90%}@media(max-width:850px){main{display:block}}@page{size:A4 portrait;margin:0}@media print{html,body{width:210mm;height:297mm;margin:0;background:white}header,aside{display:none!important}main,article,#preview{display:block;margin:0;padding:0;overflow:visible;background:white}#paper{transform:none!important}.slot{border:0;outline:0}.empty{visibility:hidden}.calibrate .slot{visibility:visible;border:.25mm solid black}.calibrate .slot>*{visibility:hidden}.info{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 
 body{background:#f5f6f8}header{padding:10px 18px}header h1{font-size:20px;margin:0 0 3px}main{gap:12px;padding:12px;grid-template-columns:minmax(320px,420px) minmax(0,1fr)}section{padding:12px;border:1px solid #e1e5eb;border-radius:10px}h2{font-size:15px;margin:0 0 10px}button,input,select{font-size:13px;padding:5px 8px;margin:2px;border:1px solid #ccd4df;border-radius:6px;min-height:29px}button{background:#fff;color:#23364b;font-weight:550;transition:background .12s}button:hover{background:#e8eff7}button:focus-visible{outline:2px solid #1688cc}button:disabled{opacity:.5;cursor:default}#search button,#print,#registerAll{background:#1769aa;color:white;border-color:#1769aa}.entry{gap:5px;padding:6px 0}.entry img{width:42px;height:42px;border-radius:4px}.entry span{font-size:13px}.entry input{width:100%}#preview{background:transparent;padding:0;overflow:hidden}#paper{box-shadow:0 1px 5px #0002}#library{max-height:520px}.tagrow{border-bottom:1px solid #e1e5eb;padding:9px 0;display:grid;grid-template-columns:42px minmax(0,1fr);gap:8px}.tagrow img{width:42px;height:42px;object-fit:contain;border-radius:4px}.tagrow small{display:block;color:#64748b;overflow-wrap:anywhere}.tagrow strong{font-size:13px;overflow-wrap:anywhere}.tagactions{grid-column:2;display:flex;flex-wrap:wrap;gap:3px}.tagstate{font-size:11px;color:#526477}#scanStatus{font-size:12px;overflow-wrap:anywhere}#libraryFilter{width:100%}@media(max-width:850px){main{display:block}}@media print{#paper{box-shadow:none}#preview{height:auto!important;overflow:visible!important}}
 nav.studio-tabs{display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px;background:white;border-bottom:1px solid #dce3eb;position:sticky;top:0;z-index:5}nav.studio-tabs button[aria-selected="true"]{background:#1769aa;color:white;border-color:#1769aa}main[data-tab="tags"],main[data-tab="writer"],main[data-tab="diagnostics"],main[data-tab="activity"]{display:block;max-width:1100px;margin:auto}main[data-tab="tags"] #library{max-height:none}main[data-tab="writer"] #entries{max-height:none}main[data-tab="writer"] aside{display:block;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;align-items:start}main[data-tab="writer"] #writerPanel{grid-column:1}main[data-tab="writer"] #sheetPanel{grid-column:2;grid-row:1}main[data-tab="writer"] #clear{display:none}main[data-tab="covers"] .writer-only{display:none}main[data-tab="writer"] .cover-only{display:none}[hidden]{display:none!important}@media(max-width:700px){main[data-tab="writer"] aside{display:block}}@media print{nav.studio-tabs{display:none!important}main[data-tab]{display:block;max-width:none;margin:0;padding:0}article{display:block!important}}
-#writerFeedback{border:2px solid #a8c4df;border-radius:10px;padding:14px;margin:12px 0;background:#f0f7ff;color:#17344c}#writerFeedback[data-phase="error"]{border-color:#b45309;background:#fff4e5}#writerFeedback[data-phase="done"]{border-color:#16834b;background:#eaf8ef}#writerFeedback progress{width:100%}#writerHistory{max-height:180px;overflow:auto;font-size:13px;padding-left:22px}#writerClock{font-weight:bold}#writerPhase{font-size:18px}@media screen{main[data-tab] > aside > section{display:none!important}main[data-tab="tags"] #tagsPanel,main[data-tab="covers"] #findPanel,main[data-tab="covers"] #settingsPanel,main[data-tab="covers"] #sheetPanel,main[data-tab="writer"] #writerPanel,main[data-tab="routing"] #routingPanel,main[data-tab="diagnostics"] #diagnosticsPanel,main[data-tab="activity"] #activityPanel{display:block!important}main[data-tab]:not([data-tab="covers"]) > article{display:none!important}main[data-tab="diagnostics"] > aside,main[data-tab="activity"] > aside{display:block;width:100%;max-width:none}}@media screen{main[data-tab="tags"]{max-width:none;margin:0}main[data-tab="tags"] aside{width:100%;max-width:none}#library .tagrow{grid-template-columns:36px minmax(180px,1fr) 110px 105px minmax(130px,175px) minmax(245px,auto);align-items:center;gap:10px;padding:5px 0;min-height:44px}#library .tagrow img{width:34px;height:34px}#library .tagactions{grid-column:auto;justify-content:flex-end;flex-wrap:wrap;gap:3px}#library .tagactions button{margin:0;font-size:12px;padding:4px 7px;min-height:27px}#library .tagdetails small{font-size:11px}#library .taghead{font-size:11px;font-weight:650;color:#64748b;min-height:30px;background:#f5f6f8}#library .tagregistration{font-size:12px;font-weight:600;white-space:nowrap}#library .registered{color:#167044}#library .pending{color:#9a5b10}#library .tagscan{font-size:12px}#libraryFilter{width:min(100%,520px)}@media(max-width:1000px){#library .taghead{display:none}#library .tagrow{grid-template-columns:36px minmax(0,1fr);gap:4px 8px}#library .tagstatuses,#library .tagscan,#library .tagactions{grid-column:2;justify-content:flex-start}}}@media screen{main[data-tab="routing"]{display:block;max-width:1100px;margin:auto}main[data-tab="routing"] aside{width:100%;max-width:none}}@media screen{
-:root{--accent:#1769aa;--muted:#64748b;--line:#e1e7ef}body{background:#f3f5f8;font-size:14px}header{padding:16px 24px}header h1{font-size:22px;letter-spacing:-.4px}header .version{margin-left:auto;font-size:12px;color:#cbd5e1}nav.studio-tabs{padding:8px 20px;gap:6px;box-shadow:0 2px 6px #18253608}nav.studio-tabs button{display:inline-flex;align-items:center;gap:8px;border-color:transparent;padding:9px 13px;font-size:13px}nav.studio-tabs svg{width:18px;height:18px}main{padding:20px;gap:20px}section{padding:18px;border-radius:12px;box-shadow:0 2px 6px #18253606}h2{font-size:17px;letter-spacing:-.2px;margin-bottom:12px}.muted{color:var(--muted);font-size:13px;margin:6px 0 14px}.controls{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:12px 0}.primary,#continueWriter,#saveRoutes{background:var(--accent);color:white;border-color:var(--accent)}.primary:hover,#continueWriter:hover,#saveRoutes:hover{background:#12558b}button,input,select{min-height:34px}input:focus,select:focus{outline:2px solid #9bc9ef;outline-offset:1px}.step{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#e5eff9;color:#1769aa;font-size:13px;margin-right:5px}.count{float:right;color:var(--muted);font-size:13px;font-weight:500}#library .tagrow:not(.taghead):hover{background:#f7faff}#library .tagrow{padding:8px 4px}#library .taghead{position:sticky;top:0;z-index:1}#library .tagregistration{font-weight:600}#libraryFilter{flex:1;min-width:160px}#findPanel details{margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}summary{cursor:pointer;font-weight:550}#sheetSettings summary{font-size:15px}#sheetSettings[open] summary{margin-bottom:12px}.sheetItem{flex-wrap:nowrap}.sheetItem img{width:32px;height:32px}.sheetTitle{flex:1;text-align:left;border:0;background:transparent;font-weight:500;min-width:0;overflow-wrap:anywhere}.sheetItem.selected{background:#edf5fc;border-radius:6px}.toolbar{background:white;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}.toolbar p{margin:6px 0 12px}#preview{background:#e3e8ef;border-radius:10px;padding:12px;overflow:auto}#paper{margin:0} .writerFields{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}.writerFields label{display:block;font-weight:600;margin-bottom:6px}.writerFields select{max-width:100%;width:100%;margin:0 0 6px}#writerSelectionInfo,#pauseInfo,#scanStatus{color:var(--muted);font-size:13px}#writerFeedback{border-width:1px;padding:20px}#routingRows .entry{display:grid;grid-template-columns:minmax(150px,1fr) minmax(180px,2fr) auto;gap:10px;padding:10px 0}#routingRows select{width:100%;min-width:0}#diagnosticResults .entry{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,2fr);padding:10px 0}#diagnosticResults .entry span{overflow-wrap:anywhere}#activityResults .entry{gap:20px;padding:12px 0} .emptyState{text-align:center;padding:36px 12px;color:var(--muted)}.emptyState strong{font-size:17px;color:#182536}
-@media(max-width:850px){main{padding:10px}header{padding:12px}nav.studio-tabs{padding:6px;gap:2px}nav.studio-tabs button{padding:7px;font-size:12px}section{padding:12px}.writerFields{grid-template-columns:1fr}#routingRows .entry,#diagnosticResults .entry{grid-template-columns:1fr}}
+#writerFeedback{border:2px solid #a8c4df;border-radius:10px;padding:14px;margin:12px 0;background:#f0f7ff;color:#17344c}#writerFeedback[data-phase="error"]{border-color:#b45309;background:#fff4e5}#writerFeedback[data-phase="done"]{border-color:#16834b;background:#eaf8ef}#writerFeedback progress{width:100%}#writerHistory{max-height:180px;overflow:auto;font-size:13px;padding-left:22px}#writerClock{font-weight:bold}#writerPhase{font-size:18px}@media screen{main[data-tab] > aside > section{display:none!important}main[data-tab="tags"] #tagsPanel,main[data-tab="covers"] #findPanel,main[data-tab="covers"] #settingsPanel,main[data-tab="covers"] #sheetPanel,main[data-tab="covers"] #printPanel,main[data-tab="writer"] #writerPanel,main[data-tab="writer"] #writerProgressPanel,main[data-tab="routing"] #routingPanel,main[data-tab="diagnostics"] #diagnosticsPanel,main[data-tab="activity"] #activityPanel{display:block!important}main[data-tab]:not([data-tab="covers"]) > article{display:none!important}main[data-tab="diagnostics"] > aside,main[data-tab="activity"] > aside{display:block;width:100%;max-width:none}}@media screen{main[data-tab="tags"]{max-width:none;margin:0}main[data-tab="tags"] aside{width:100%;max-width:none}#library .tagrow{grid-template-columns:36px minmax(180px,1fr) 110px 105px minmax(130px,175px) minmax(145px,auto);align-items:center;gap:10px;padding:5px 0;min-height:44px}#library .tagrow img{width:34px;height:34px}#library .tagactions{grid-column:auto;justify-content:flex-end;flex-wrap:wrap;gap:3px}#library .tagactions button{margin:0;font-size:12px;padding:4px 7px;min-height:27px}#library .tagdetails small{font-size:11px}#library .taghead{font-size:11px;font-weight:650;color:#64748b;min-height:30px;background:#f5f6f8}#library .tagregistration{font-size:12px;font-weight:600;white-space:nowrap}#library .registered{color:#167044}#library .pending{color:#9a5b10}#library .tagscan{font-size:12px}#libraryFilter{width:min(100%,520px)}@media(max-width:1000px){#library .taghead{display:none}#library .tagrow{grid-template-columns:36px minmax(0,1fr);gap:4px 8px}#library .tagstatuses,#library .tagscan,#library .tagactions{grid-column:2;justify-content:flex-start}}}@media screen{main[data-tab="routing"]{display:block;max-width:1100px;margin:auto}main[data-tab="routing"] aside{width:100%;max-width:none}}@media screen{
+:root{--accent:#1769aa;--muted:#64748b;--line:#e1e7ef}body{background:#f3f5f8;font-size:14px}header{padding:16px 24px}header h1{font-size:22px;letter-spacing:-.4px}header .version{margin-left:auto;font-size:12px;color:#cbd5e1}nav.studio-tabs{padding:8px 20px;gap:6px;box-shadow:0 2px 6px #18253608}nav.studio-tabs button{display:inline-flex;align-items:center;gap:8px;border-color:transparent;padding:9px 13px;font-size:13px}nav.studio-tabs svg{width:18px;height:18px}main{padding:20px;gap:20px}section{padding:18px;border-radius:12px;box-shadow:0 2px 6px #18253606}h2{font-size:17px;letter-spacing:-.2px;margin-bottom:12px}.muted{color:var(--muted);font-size:13px;margin:6px 0 14px}.controls{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:12px 0}.primary{background:var(--accent);color:white;border-color:var(--accent)}.primary:hover{background:#12558b}button,input,select{min-height:34px}input:focus,select:focus{outline:2px solid #9bc9ef;outline-offset:1px}.step{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#e5eff9;color:#1769aa;font-size:13px;margin-right:5px}.count{float:right;color:var(--muted);font-size:13px;font-weight:500}#library .tagrow:not(.taghead):hover{background:#f7faff}#library .tagrow{padding:8px 4px}#library .taghead{position:sticky;top:0;z-index:1}#library .tagregistration{font-weight:600}#libraryFilter{flex:1;min-width:160px}#findPanel details{margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}summary{cursor:pointer;font-weight:550}#sheetSettings summary{font-size:15px}#sheetSettings[open] summary{margin-bottom:12px}.sheetItem{flex-wrap:nowrap}.sheetItem img{width:32px;height:32px}.sheetTitle{flex:1;text-align:left;border:0;background:transparent;font-weight:500;min-width:0;overflow-wrap:anywhere}.sheetItem.selected{background:#edf5fc;border-radius:6px}#preview{background:#e3e8ef;border-radius:10px;padding:12px;overflow:auto}#paper{margin:0} .writerFields{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}.writerFields label{display:block;font-weight:600;margin-bottom:6px}.writerFields select{max-width:100%;width:100%;margin:0 0 6px}#writerSelectionInfo,#pauseInfo,#scanStatus{color:var(--muted);font-size:13px}#writerFeedback{border-width:1px;padding:20px}#activityResults .entry{gap:20px;padding:12px 0} .emptyState{text-align:center;padding:36px 12px;color:var(--muted)}.emptyState strong{font-size:17px;color:#182536}
+@media(max-width:850px){main{padding:10px}header{padding:12px}nav.studio-tabs{padding:6px;gap:2px}nav.studio-tabs button{padding:7px;font-size:12px}section{padding:12px}.writerFields{grid-template-columns:1fr}}
   #findPanel #search{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0}
   #findPanel #searchKind{flex:0 1 230px;width:auto;margin:0}
   #findPanel #query{flex:1 1 150px;min-width:0;margin:0}
@@ -18,10 +18,10 @@ nav.studio-tabs{display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px;background:
     #findPanel #searchKind{flex:1 0 100%}
     #findPanel #query{flex-basis:0}
   }
-  .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
-  .metrics>div{display:flex;align-items:center;gap:8px;min-width:0;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
-  .metrics strong{font-size:20px;font-weight:650;line-height:1.2;font-variant-numeric:tabular-nums}
-  .metrics small{color:var(--muted);overflow-wrap:anywhere}
+  .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}
+  .metrics>div{display:flex;align-items:center;gap:6px;min-width:0;border:1px solid var(--line);border-radius:6px;padding:4px 8px}
+  .metrics strong{font-size:17px;font-weight:650;line-height:1.2;font-variant-numeric:tabular-nums}
+  .metrics small{color:var(--muted);line-height:1.25;overflow-wrap:anywhere}
   #library .tagstatuses{display:contents}
   @media(max-width:1000px){
     #library .tagstatuses{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
@@ -29,22 +29,208 @@ nav.studio-tabs{display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px;background:
   @media(max-width:600px){
     .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
   }
-}</style><header style="display:flex;align-items:center;gap:12px"><img src="icon.svg" width="44" height="44" alt=""><div><h1>Album Card Studio</h1>Apple Music &amp; Podcasts · NFC cards</div><span class="version">v0.8.0</span></header><nav class="studio-tabs" aria-label="Studio tasks"><button data-tab="tags"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h8l10 10-6 6L3 9z M7 8h.01"/></svg>Tags</button><button data-tab="covers"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Cover Studio</button><button data-tab="writer"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16H5z M9 9q4 3 0 6 M12 7q7 5 0 10"/></svg>NFC Writer</button><button data-tab="routing"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h5v5H4z M15 14h5v5h-5z M9 7h8v7 M6 10v7h9"/></svg>Playback Routing</button><button data-tab="diagnostics"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>Diagnostics</button><button data-tab="activity"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16 M4 12h16 M4 19h16"/></svg>Activity Log</button></nav><main data-tab="tags"><aside><section id="findPanel"><h2><span class="step">1</span> Find audio</h2><form id="search"><select id="searchKind" aria-label="Audio source"><option value="album">Apple Music albums</option><option value="podcast">Apple Podcasts shows</option><option value="episode">Apple Podcasts episodes (experimental)</option></select><input id="query" required aria-label="Search audio" placeholder="Album or artist"><button>Search</button></form><div class="search-sort" id="searchSort" hidden><label for="sort">Sort results</label><select id="sort"><option value="relevance">Relevance</option><option value="title">Title A–Z (natural order)</option><option value="artist">Artist A–Z, then title</option><option value="year">Release year, oldest first</option></select></div><div id="status" role="status"></div><div id="results"></div><details><summary>Add episode range</summary><label>Series <input id="rangeSeries" placeholder="e.g. Die drei ???"></label><label>From <input id="rangeFrom" type="number" min="0" max="9999" value="1"></label><label>To <input id="rangeTo" type="number" min="0" max="9999" value="10"></label><button id="rangeFind">Find range</button><div id="rangeStatus" role="status"></div><div id="rangeMatches"></div><button id="rangeAdd" disabled>Fill empty stickers</button></details><details><summary>Manual audio card (including playlists)</summary><select id="manualKind"><option value="album">Album</option><option value="playlist">Apple Music playlist</option><option value="podcast">Podcast show</option><option value="episode">Podcast episode</option></select><input id="manualDate" type="date" aria-label="Episode publication date"><input id="manualCommand" placeholder="Custom Alexa command (optional)"><input id="title" placeholder="Title"><input id="artist" placeholder="Artist / podcast show"><input id="file" type="file" accept="image/*"><button id="manual">Add</button></details></section><section id="sheetPanel"><h2><span class="step">2</span> Sheet cards <span id="sheetCount" class="count"></span></h2><p id="sheetEmpty" class="muted" hidden>Add a search result or a manual audio card to fill the sheet.</p><div id="entries"></div><div class="controls"><button class="writer-only" id="registerAll">Register all</button><button class="writer-only" id="batchWrite">Program sheet</button><button class="cover-only primary" id="continueWriter" disabled>Next: NFC Writer →</button><button id="clear" disabled>Clear sheet</button></div></section><section id="settingsPanel"><details id="sheetSettings"><summary>Sheet settings <span class="muted">· A4</span></summary><div id="settings"></div><select id="layout"><option value="info">Cover + title and artist</option><option value="contain">Entire cover</option><option value="cover">Fill (crop)</option></select><button id="reset">Reset dimensions</button><button id="refreshRuntime">Refresh album runtimes</button><p id="runtimeStatus" role="status"></p></details></section><section id="writerPanel"><h2><span class="step">4</span> Program NFC cards</h2><p class="muted">Choose a reader and the cards to prepare, then follow the writing instructions.</p><div class="writerFields"><div><label for="writer">ESPHome writer action</label><select id="writer"></select><button id="refreshWriters">Refresh readers</button></div><div><label for="writerAlbum">Cards to prepare</label><select id="writerAlbum"></select><div id="writerSelectionInfo"></div></div></div><div class="controls"><button id="writerRegister">Register only</button><button id="writerProgram" class="primary">Register &amp; write</button><button id="writerLink">Link existing NFC card</button></div><p id="pauseInfo" role="status">Playback is automatically paused during programming.</p><details><summary>Advanced reader settings</summary><label for="cancelWriter">Cancel writing button entity (optional)</label><input id="cancelWriter" placeholder="button.…_cancel_writing"></details><p id="scanStatus" role="status">To reuse an existing card, select one item and choose Link existing NFC card.</p><button id="cancelScan" hidden>Cancel scan</button><div id="writerFeedback" data-phase="idle"><strong id="writerPhase">Ready</strong><p id="writeStatus" role="status" aria-live="polite">Select cards above and choose Register &amp; write to begin.</p><progress id="writerProgress" value="0" max="1"></progress><p id="writerCount"></p><p id="writerClock"></p><details><summary>Action history</summary><ol id="writerHistory"></ol></details></div><button id="writerReset" hidden>I cancelled writing on the reader</button><button id="writeNext" hidden>Write next card</button><button id="writeCancel" hidden>Cancel programming</button></section><section id="tagsPanel"><h2>Your audio collection</h2><p class="muted">Manage registered cards, check NFC status and prepare replacements.</p><div id="libraryCount" class="metrics"></div><div class="controls"><input id="libraryFilter" placeholder="Filter name or tag ID"><select id="libraryScope"><option value="album">Studio audio tags</option><option value="all">All HA tags</option></select><button id="newCards" class="primary">+ Create cards</button><button id="refresh">Refresh</button><a href="/config/tags" target="_top">HA tags ↗</a></div><div id="library"></div></section><section id="routingPanel" hidden><h2>Reader playback routing</h2><p>Assign a reader to a media player. Unmapped readers do not play once routing is saved. Select No playback for a programming-only reader.</p><div id="routingRows"></div><button id="addRoute">Add reader mapping</button><button id="saveRoutes">Save mappings</button><p id="routingStatus" role="status"></p></section><section id="diagnosticsPanel" hidden><h2>Setup &amp; Diagnostics</h2><button id="refreshDiagnostics">Run checks</button><div id="diagnosticResults" role="status"></div><p>Checks are read-only. Existing automations are never changed. Playback acceptance does not prove the correct album played.</p></section><section id="activityPanel" hidden><h2>Activity Log</h2><button id="refreshActivity">Refresh</button><select id="activityFilter"><option value="">All events</option><option value="scan">Tag scans</option><option value="playback">Playback commands</option><option value="error">Errors</option></select><p>Latest 200 events since Home Assistant started. Includes all tag scans.</p><div id="activityResults" role="status"></div></section></aside><article><div class="toolbar"><h2><span class="step">3</span> Print preview</h2><p class="muted">Select a sticker to place or replace audio. Print at actual size (100%).</p><button id="print">Print / Save PDF</button><button id="test">Alignment test</button><div id="summary"></div></div><div id="preview"><div id="paper"></div></div></article></main>
+}
+@media screen{
+ #writerProgressPanel #writerFeedback{margin:0}
+ #writerSteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;list-style:none;padding:0;margin:12px 0}
+ #writerSteps li{padding:7px 8px;border:1px solid #bdcddd;border-radius:6px;font-size:12px}
+ #writerSteps li[aria-current="step"]{background:#1769aa;border-color:#1769aa;color:white;font-weight:650}
+ #writerSteps li[data-complete]{background:#e5f2e9;color:#167044;border-color:#a4c9b1}
+ #writerSteps li[data-complete]::before{content:'✓ ';font-weight:700}
+ #writeFinished{display:block;margin-bottom:12px}
+ #writerFeedback[data-phase="waiting"]{background:#f0f7ff;border-color:#75a9d4}
+ #printPanel .controls{margin:8px 0}
+ #preview{overflow:hidden}
+}
+@media screen and (min-width:851px){
+ main[data-tab="writer"] > aside{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ main[data-tab="writer"] #writerProgressPanel{grid-column:2;grid-row:1}
+ main[data-tab="covers"]{max-width:1160px;margin-inline:auto;align-items:start}
+}
+#routingEditor{border:0;padding:0;margin:0;min-width:0}
+#routingTable{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px}
+#routingTable .routingReaderColumn{width:34%}
+#routingTable .routingActionColumn{width:76px}
+#routingTable th,#routingTable td{padding:8px;text-align:left;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#routingTable thead{background:#f3f5f8;color:#526477}
+#routingTable thead th{font-weight:650}
+#routingTable tbody th{font-weight:600}
+#routingTable select{width:100%;min-width:0;margin:0}
+#routingTable td:last-child button{margin:0;white-space:nowrap;padding-inline:4px}
+#routingTable tfoot{background:#f7faff}
+#routingTable .routingEmpty{color:var(--muted)}
+#routingStatus{margin-bottom:10px}
+#routingRetry{margin:0 0 10px}
+@media screen and (max-width:600px){
+ #routingTable th,#routingTable td{padding:6px 4px}
+ #routingTable .routingReaderColumn{width:31%}
+ #routingTable .routingActionColumn{width:61px}
+ #routingTable td:last-child button{font-size:12px}
+ #routingTable select{padding-inline-start:6px}
+}
+#diagnosticsPanel .diagnosticHeader{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+#diagnosticsPanel .diagnosticHeader h2{margin:0}
+#diagnosticChecked{font-size:12px;color:var(--muted);margin-right:8px}
+#diagnosticResults{display:grid;gap:8px}
+#diagnosticResults .diagnosticGroup{border:1px solid var(--line);border-radius:8px;margin:0;padding:10px 12px;box-shadow:none}
+.diagnosticGroup h3{font-size:14px;margin:0 0 8px}
+.diagnosticGroup summary{padding:1px 0}
+.diagnosticGroup summary span:first-child{font-weight:650}
+.diagnosticGroup summary span:last-child{margin-left:8px;font-size:12px;color:var(--muted)}
+.diagnosticGroup[data-attention] summary span:last-child{color:#8a500b;font-weight:650}
+#diagnosticPlayback{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px;margin:0}
+#diagnosticPlayback > div{border-top:1px solid var(--line);padding:6px 0}
+#diagnosticPlayback dt{font-size:12px;color:var(--muted)}
+#diagnosticPlayback dd{font-size:13px;margin:3px 0 0;overflow-wrap:anywhere}
+#diagnosticPlayback [data-attention] dd{color:#8a500b;font-weight:650}
+#diagnosticPlayback small,#diagnosticAutomationTable small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+#diagnosticPlayback .diagnosticRouteLink{color:#1769aa;border:0;background:transparent;text-decoration:underline;padding:0;margin:0 0 0 7px;min-height:28px}
+#diagnosticHardwareDetails{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;overflow-wrap:anywhere}
+#diagnosticHardwareDetails h4{font-size:13px;margin:12px 0 6px}
+#diagnosticHardwareDetails ul{margin:0;padding-left:18px}
+#diagnosticAutomationTable{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}
+#diagnosticAutomationTable th,#diagnosticAutomationTable td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#diagnosticAutomationTable th{font-weight:600}
+#diagnosticAutomationTable thead{background:#f3f5f8}
+#diagnosticAutomationTable thead th:last-child{width:90px}
+@media screen and (max-width:600px){
+ #diagnosticPlayback,#diagnosticHardwareDetails{grid-template-columns:1fr}
+ #diagnosticPlayback .diagnosticRouteLink{display:block;margin-left:0}
+}
+#libraryStatus{margin:8px 0;color:var(--muted)}
+#tagAutomationInfo{margin:8px 0;color:var(--muted);font-size:12px}
+#tagAutomationStatus{margin:6px 0}
+.tagAutomationGroup{margin:4px 0;overflow-wrap:anywhere}
+.tagAutomationGroup summary{color:#1769aa;font-size:12px}
+.tagAutomationGroup ul{margin:5px 0;padding-left:18px}
+.tagAutomationGroup li{font-size:12px;margin:4px 0}
+#library .tagactions .tagAction{display:grid;place-items:center;width:34px;min-height:34px;padding:0}
+#library .tagAction svg{width:17px;height:17px}
+#library .deleteTag{color:#9c2f2f}
+#tagDeleteDialog{width:min(440px,calc(100% - 28px));border:1px solid var(--line);border-radius:12px;padding:16px;color:inherit}
+#tagDeleteDialog::backdrop{background:#17243580}
+#tagDeleteDialog .controls{margin-bottom:0}
+#tagDeleteDialog .deleteTag{background:#9c2f2f;border-color:#9c2f2f;color:white}
+@media screen and (max-width:1000px){
+ #library .tagactions .tagAction{width:40px;min-height:40px}
+}
+#podcastPanel{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
+#podcastTitle{font-size:15px;margin:0}
+#podcastItems{max-height:420px;overflow:auto}
+#podcastPanel .podcastEpisode{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:8px}
+#podcastPanel .podcastEpisode strong{display:block;overflow-wrap:anywhere}
+#podcastPanel .podcastEpisode small{display:block;color:var(--muted);margin-top:3px}
+#podcastLatest{border-bottom:1px solid var(--line);margin-top:8px;padding-bottom:10px}
+#sheetSlots,#studioMore{display:none}
+#studioSecondaryTabs{display:flex;gap:inherit}
+@media screen and (max-width:600px){
+ nav.studio-tabs{align-items:center}
+ nav.studio-tabs button{min-height:42px}
+ nav.studio-tabs > button svg{display:none}
+ #studioMore{display:inline-flex;margin-left:auto}
+ #studioSecondaryTabs{
+  display:none;position:absolute;top:100%;right:6px;flex-direction:column;
+  padding:6px;background:white;border:1px solid #dce3eb;border-radius:8px;
+  box-shadow:0 4px 12px #18253620
+ }
+ #studioMore[aria-expanded="true"] + #studioSecondaryTabs{display:flex}
+ #studioMore[data-secondary-selected]{border-color:#9bbbd7;background:#edf5fc}
+}
+@media screen and (max-width:850px){
+ #sheetSlots:not([hidden]){display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px;margin:10px 0}
+ #sheetSlots button{display:grid;place-items:center;position:relative;min-height:42px;margin:0;padding:4px}
+ #sheetSlots button[data-filled]{background:#edf5fc;border-color:#9bbbd7;padding-right:15px}
+ #sheetSlots button[data-filled]::after{content:'';position:absolute;right:6px;width:5px;height:5px;border-radius:50%;background:currentColor}
+ #sheetSlots button[aria-pressed="true"]{outline:2px solid #1769aa;outline-offset:-2px;font-weight:700}
+ #sheetSlots button:focus-visible{outline-offset:2px}
+}
+</style><header style="display:flex;align-items:center;gap:12px"><img src="icon.svg" width="44" height="44" alt=""><div><h1>Album Card Studio</h1>Apple Music &amp; Podcasts · NFC cards</div><span class="version">v0.8.0</span></header><nav class="studio-tabs" aria-label="Studio tasks"><button data-tab="tags"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h8l10 10-6 6L3 9z M7 8h.01"/></svg>Tags</button><button data-tab="covers"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Cover Studio</button><button data-tab="writer"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16H5z M9 9q4 3 0 6 M12 7q7 5 0 10"/></svg>NFC Writer</button><button id="studioMore" type="button" aria-expanded="false" aria-controls="studioSecondaryTabs">More</button><div id="studioSecondaryTabs"><button data-tab="routing"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h5v5H4z M15 14h5v5h-5z M9 7h8v7 M6 10v7h9"/></svg>Playback Routing</button><button data-tab="diagnostics"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>Diagnostics</button><button data-tab="activity"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16 M4 12h16 M4 19h16"/></svg>Activity Log</button></div></nav><main data-tab="tags"><aside><section id="findPanel"><h2><span class="step">1</span> Find audio</h2><form id="search"><select id="searchKind" aria-label="Audio source"><option value="album">Apple Music albums</option><option value="podcast">Apple Podcasts shows</option><option value="episode">Apple Podcasts episodes (experimental)</option></select><input id="query" required aria-label="Search audio" placeholder="Album or artist"><button>Search</button></form><div class="search-sort" id="searchSort" hidden><label for="sort">Sort results</label><select id="sort"><option value="relevance">Relevance</option><option value="title">Title A–Z (natural order)</option><option value="artist">Artist A–Z, then title</option><option value="year">Release year, oldest first</option></select></div><div id="status" role="status"></div><div id="results"></div><div id="podcastPanel" hidden>
+ <h3 id="podcastTitle" tabindex="-1"></h3>
+ <div id="podcastLatest" class="entry podcastEpisode"></div>
+ <p id="podcastStatus" class="muted" role="status"></p>
+ <div id="podcastRange" hidden>
+  <div class="controls">
+   <label>From <input id="podcastFrom" type="date"></label>
+   <label>Through <input id="podcastTo" type="date"></label>
+   <button id="podcastAdd" disabled>Add date range to sheet</button>
+  </div>
+  <p id="podcastRangeStatus" class="muted" role="status"></p>
+ </div>
+ <div id="podcastItems"></div>
+</div><details><summary>Add numbered album range</summary><label>Series <input id="rangeSeries" placeholder="e.g. Die drei ???"></label><label>From <input id="rangeFrom" type="number" min="0" max="9999" value="1"></label><label>To <input id="rangeTo" type="number" min="0" max="9999" value="10"></label><button id="rangeFind">Find range</button><div id="rangeStatus" role="status"></div><div id="rangeMatches"></div><button id="rangeAdd" disabled>Fill empty stickers</button></details><details><summary>Manual audio card (including playlists)</summary><select id="manualKind"><option value="album">Album</option><option value="playlist">Apple Music playlist</option><option value="podcast">Podcast show</option><option value="episode">Podcast episode</option></select><input id="manualDate" type="date" aria-label="Episode publication date"><input id="manualCommand" placeholder="Custom Alexa command (optional)"><input id="title" placeholder="Title"><input id="artist" placeholder="Artist / podcast show"><input id="file" type="file" accept="image/*"><button id="manual">Add</button></details></section><section id="sheetPanel"><h2><span class="step">2</span> Sheet cards <span id="sheetCount" class="count"></span></h2><p id="sheetEmpty" class="muted" hidden>Add a search result or a manual audio card to fill the sheet.</p><div id="sheetSlots" role="group" aria-label="Select sticker" hidden></div><div id="entries"></div><div class="controls"><button class="writer-only" id="registerAll">Register all</button><button class="writer-only" id="batchWrite">Program sheet</button><button id="clear" disabled>Clear sheet</button></div></section><section id="settingsPanel"><details id="sheetSettings"><summary>Sheet settings <span class="muted">· A4</span></summary><div id="settings"></div><select id="layout"><option value="info">Cover + title and artist</option><option value="contain">Entire cover</option><option value="cover">Fill (crop)</option></select><button id="reset">Reset dimensions</button><button id="refreshRuntime">Refresh album runtimes</button><p id="runtimeStatus" role="status"></p></details></section><section id="printPanel"><h2><span class="step">3</span> Print</h2><p class="muted">Print at actual size (100%).</p><div class="controls"><button id="print">Print / Save PDF</button><button id="test">Alignment test</button></div><div id="summary" role="status"></div></section><section id="writerPanel"><h2><span class="step">4</span> Program NFC cards</h2><p class="muted">Choose a reader and the cards to prepare, then follow the writing instructions.</p><div class="writerFields"><div><label for="writer">ESPHome writer action</label><select id="writer"></select><button id="refreshWriters">Refresh readers</button></div><div><label for="writerAlbum">Cards to prepare</label><select id="writerAlbum"></select><div id="writerSelectionInfo"></div></div></div><div class="controls"><button id="writerRegister">Register only</button><button id="writerProgram" class="primary">Register &amp; write</button><button id="writerLink">Link existing NFC card</button></div><p id="pauseInfo" role="status">Playback is automatically paused during programming.</p><details><summary>Advanced reader settings</summary><label for="cancelWriter">Cancel writing button entity (optional)</label><input id="cancelWriter" placeholder="button.…_cancel_writing"></details><p id="scanStatus" role="status">To reuse an existing card, select one item and choose Link existing NFC card.</p><button id="cancelScan" hidden>Cancel scan</button></section><section id="writerProgressPanel"><h2>Programming progress</h2><div id="writerFeedback" data-phase="idle"><strong id="writerPhase">Ready</strong><ol id="writerSteps" aria-label="Programming steps" hidden><li>Register tag</li><li>Write card</li><li>Verify by re-reading</li></ol><p id="writeStatus" role="status" aria-live="polite">Select cards above and choose Register &amp; write to begin.</p><button id="writeFinished" hidden>Reader signaled write complete</button><progress aria-label="Cards verified" id="writerProgress" value="0" max="1"></progress><p id="writerCount"></p><p id="writerClock"></p><details><summary>Action history</summary><ol id="writerHistory"></ol></details></div><button id="writerReset" hidden>I cancelled writing on the reader</button><button id="writeNext" hidden>Write next card</button><button id="writeCancel" hidden>Cancel programming</button></section><section id="tagsPanel"><h2>Your audio collection</h2><p class="muted">Manage registered cards, check NFC status and prepare replacements.</p><div id="libraryCount" class="metrics"></div><div class="controls"><input id="libraryFilter" placeholder="Filter name or tag ID"><select id="libraryScope"><option value="album">Studio audio tags</option><option value="all">All HA tags</option></select><button id="newCards" class="primary">+ Create cards</button><button id="refresh">Refresh</button><a href="/config/tags" target="_top">HA tags ↗</a></div><p id="libraryStatus" role="status" hidden></p><div id="tagAutomationInfo" hidden><p id="tagAutomationStatus" role="status"></p><div id="tagAutomationBroad"></div></div><div id="library"></div>
+ <dialog id="tagDeleteDialog" aria-labelledby="tagDeleteTitle" aria-describedby="tagDeleteDescription">
+  <h2 id="tagDeleteTitle"></h2>
+  <p id="tagDeleteDescription"></p>
+  <form method="dialog" class="controls">
+   <button value="cancel" autofocus>Cancel</button>
+   <button value="unregister" id="tagUnregister">Unregister</button>
+   <button value="delete" class="deleteTag">Delete permanently</button>
+  </form>
+ </dialog>
+</section><section id="routingPanel" hidden><h2>Playback routing</h2>
+ <p class="muted">Assign each reader a playback destination or set it to programming only.</p>
+ <p id="routingStatus" class="muted" role="status"></p>
+ <button id="routingRetry" hidden>Retry save</button>
+ <fieldset id="routingEditor" disabled>
+  <table id="routingTable" aria-label="NFC reader playback routes">
+   <colgroup><col class="routingReaderColumn"><col><col class="routingActionColumn"></colgroup>
+   <thead><tr><th scope="col">NFC reader</th><th scope="col">Playback destination</th><th scope="col">Actions</th></tr></thead>
+   <tbody id="routingRows"></tbody>
+   <tfoot><tr id="routingAddRow">
+    <td><select id="newRouteReader" aria-label="Reader to add"><option value="">Choose reader</option></select></td>
+    <td><select id="newRoutePlayer" aria-label="Destination for new reader" disabled><option value="__choose__">Choose destination</option></select></td>
+    <td></td>
+   </tr><tr id="routingAddUnavailable" hidden><td colspan="3" class="routingEmpty"></td></tr></tfoot>
+  </table>
+ </fieldset>
+</section><section id="diagnosticsPanel" hidden>
+ <div class="diagnosticHeader"><h2>Setup &amp; Diagnostics</h2><div><time id="diagnosticChecked" hidden></time><button id="refreshDiagnostics">Run checks</button></div></div>
+ <p id="diagnosticStatus" role="status" hidden></p>
+ <div id="diagnosticResults" hidden>
+  <section class="diagnosticGroup" aria-labelledby="diagnosticPlaybackHeading">
+   <h3 id="diagnosticPlaybackHeading">Playback setup</h3><dl id="diagnosticPlayback"></dl>
+  </section>
+  <details class="diagnosticGroup" id="diagnosticHardware">
+   <summary><span>NFC hardware</span><span id="diagnosticHardwareSummary"></span></summary>
+   <div id="diagnosticHardwareDetails"></div>
+  </details>
+  <details class="diagnosticGroup" id="diagnosticAutomations">
+   <summary><span>Tag automations</span><span id="diagnosticAutomationSummary"></span></summary>
+   <p id="diagnosticAutomationNote" class="muted"></p>
+   <table id="diagnosticAutomationTable" aria-label="Detected tag automations" hidden>
+    <thead><tr><th scope="col">Automation</th><th scope="col">State</th></tr></thead>
+    <tbody id="diagnosticAutomationRows"></tbody>
+   </table>
+   <p class="muted" id="diagnosticLimitations"></p>
+  </details>
+ </div>
+</section><section id="activityPanel" hidden><h2>Activity Log</h2><button id="refreshActivity">Refresh</button><select id="activityFilter"><option value="">All events</option><option value="scan">Tag scans</option><option value="playback">Playback commands</option><option value="error">Errors</option></select><p>Latest 200 events since Home Assistant started. Includes all tag scans.</p><div id="activityResults" role="status"></div></section></aside><article aria-label="Print preview"><div id="preview"><div id="paper"></div></div></article></main>
+<script src="studio-i18n.js"></script>
 <script>
+localizeStudioMarkup();
 const $=id=>document.getElementById(id),defaults={width:80,height:50,gapX:15,gapY:5,left:18,top:15,cols:2,rows:5},marker='AlbumCardStudio:';
 let config={...defaults},slots={},layout='info',selected=0,busy=false;
 try{const s=JSON.parse(localStorage.getItem('albumCardStudio')||'null');if(s){config={...defaults,...s.config};slots=s.slots||{};layout=s.layout||'info'}}catch{}
 const ws=m=>window.frameElement.studioCall(m),status=t=>$('status').textContent=t;
-function save(){try{localStorage.setItem('albumCardStudio',JSON.stringify({config,slots,layout}))}catch{status('Browser storage unavailable')}}
+function save(){try{localStorage.setItem('albumCardStudio',JSON.stringify({config,slots,layout}))}catch{status(tr('Browser storage unavailable'))}}
 function el(t,s){const e=document.createElement(t);if(s!==undefined)e.textContent=s;return e}
 function button(t,f){const b=el('button',t);b.onclick=f;return b}
 function image(a){const i=el('img');i.src=a.art;i.alt=a.title;return i}
 function count(){return config.cols*config.rows}
 function valid(){const c=config;return Object.values(c).every(Number.isFinite)&&c.width>0&&c.height>0&&c.gapX>=0&&c.gapY>=0&&c.left>=0&&c.top>=0&&Number.isInteger(c.cols)&&Number.isInteger(c.rows)&&c.cols>0&&c.rows>0&&count()<=100&&c.left+c.cols*c.width+(c.cols-1)*c.gapX<=210.001&&c.top+c.rows*c.height+(c.rows-1)*c.gapY<=297.001}
-function settings(){$('settings').replaceChildren();for(const k of Object.keys(defaults)){const l=el('label',k+' (mm except rows/cols)'),i=el('input');i.type='number';i.step='0.1';i.value=config[k];i.onchange=()=>{config[k]=Number(i.value);render();save()};l.append(i);$('settings').append(l)}}
-function managed(n){return /^(Album|Playlist|Podcast|Episode|Audio command): /.test(n||'')}
-function name(a){return a.tag||(a.command?'Audio command: '+a.command:a.kind==='playlist'?'Playlist: '+a.title:a.kind==='podcast'?'Podcast: '+a.title:a.kind==='episode'?'Episode: '+a.artist+' | '+a.date:'Album: '+a.title+' von '+a.artist)}
-function scale(){const p=$('paper'),v=$('preview'),s=Math.max(.1,Math.min(1,(v.clientWidth)/p.offsetWidth));p.style.transform='scale('+s+')';v.style.height=(p.offsetHeight*s)+'px'}
+const sheetFields={width:'Width',height:'Height',gapX:'Horizontal gap',gapY:'Vertical gap',left:'Left margin',top:'Top margin',cols:'Columns',rows:'Rows'};
+function settings(){$('settings').replaceChildren();for(const k of Object.keys(defaults)){const l=el('label',tr(sheetFields[k])+(k==='cols'||k==='rows'?'':' (mm)')),i=el('input');i.type='number';i.step='0.1';i.value=config[k];i.onchange=()=>{config[k]=Number(i.value);render();save()};l.append(i);$('settings').append(l)}}
+function managed(n){return /^(Album|Playlist|Podcast|Latest podcast|Episode|Audio command): /.test(n||'')}
+function name(a){return a.tag||(a.command?'Audio command: '+a.command:a.kind==='playlist'?'Playlist: '+a.title:a.kind==='podcast'?'Podcast: '+a.title:a.kind==='podcast_latest'?'Latest podcast: '+a.title:a.kind==='episode'?'Episode: '+a.artist+' | '+a.date:'Album: '+a.title+' von '+a.artist)}
+function scale(){
+ const p=$('paper'),v=$('preview');
+ if(!p.offsetWidth)return;
+ const style=getComputedStyle(v),paddingX=parseFloat(style.paddingLeft)+parseFloat(style.paddingRight);
+ const paddingY=parseFloat(style.paddingTop)+parseFloat(style.paddingBottom);
+ const s=Math.max(.1,Math.min(1,(v.clientWidth-paddingX)/p.offsetWidth));
+ p.style.transform='scale('+s+')';
+ v.style.height=(p.offsetHeight*s+paddingY)+'px';
+}
 const runtimeAttempted=new Set();
 let runtimeRunning=false;
 function runtimeLabel(ms){if(!Number.isFinite(ms)||ms<=0)return '';const min=Math.max(1,Math.round(ms/60000)),hours=Math.floor(min/60);return hours?hours+' h '+(min%60?min%60+' min':''):min+' min'}
@@ -53,23 +239,120 @@ async function loadRuntimes(){
  try{
  for(;;){
  const a=Object.values(slots).find(a=>Number.isSafeInteger(a.appleId)&&a.appleId>0&&!a.runtimeMs&&!runtimeAttempted.has(a.appleId));
- if(!a)break;const id=a.appleId;runtimeAttempted.add(id);$('runtimeStatus').textContent='Looking up runtime: '+a.title;
+ if(!a)break;const id=a.appleId;runtimeAttempted.add(id);$('runtimeStatus').textContent=tr('Looking up runtime: {title}',{title:a.title});
  try{const r=await ws({type:'album_card_studio/runtime',apple_id:id});if(Number.isFinite(r.runtime_ms)&&r.runtime_ms>0){for(const x of Object.values(slots))if(x.appleId===id&&!x.runtimeMs)x.runtimeMs=r.runtime_ms;save();render()}}catch(e){console.warn('Runtime lookup failed',e)}
  }
- const missing=Object.values(slots).filter(a=>!a.runtimeMs).length;$('runtimeStatus').textContent=missing?missing+' album(s) without runtime. Unknown durations are omitted.':'Album runtimes ready.';
+ const missing=Object.values(slots).filter(a=>!a.runtimeMs).length;$('runtimeStatus').textContent=missing?tr('{count} album(s) without runtime. Unknown durations are omitted.',{count:missing}):tr('Album runtimes ready.');
  }finally{runtimeRunning=false}
 }
 $('refreshRuntime').onclick=()=>{runtimeAttempted.clear();loadRuntimes()};
+function renderSheetSlots(dimensionsValid){
+ const grid=$('sheetSlots'),focused=grid.contains(document.activeElement)?document.activeElement.dataset.slot:null;
+ grid.hidden=!dimensionsValid;
+ grid.replaceChildren();
+ if(!dimensionsValid)return;
+ for(let n=0;n<count();n++){
+  const number=n+1,card=slots[n],slot=button(String(number),()=>{selected=n;render()});
+  slot.dataset.slot=n;
+  slot.toggleAttribute('data-filled',Boolean(card));
+  slot.setAttribute('aria-label',tr('Sticker {number}: {card}',{number,card:card?card.title:tr('empty')}));
+  slot.setAttribute('aria-pressed',String(n===selected));
+  grid.append(slot);
+  if(focused===String(n))slot.focus({preventScroll:true});
+ }
+}
 function render(){queueMicrotask(loadRuntimes);refreshWriterAlbums();const p=$('paper'),entries=$('entries');p.replaceChildren();entries.replaceChildren();
  const dimensionsValid=valid();
+ if(dimensionsValid&&selected>=count())selected=0;
+ renderSheetSlots(dimensionsValid);
  const used=dimensionsValid?Object.keys(slots).filter(n=>+n<count()).length:0;
  $('sheetCount').textContent=dimensionsValid?used+' / '+count():'';
  $('sheetEmpty').hidden=!dimensionsValid||used>0;
- $('continueWriter').disabled=!used;
  $('clear').disabled=!Object.keys(slots).length;
- $('print').disabled=$('test').disabled=!dimensionsValid;if(!dimensionsValid){$('summary').textContent='Invalid A4 dimensions';return}if(selected>=count())selected=0;for(let n=0;n<count();n++){const a=slots[n],d=el('div');d.className='slot'+(n===selected?' active':'')+(!a?' empty':'');Object.assign(d.style,{left:(config.left+n%config.cols*(config.width+config.gapX))+'mm',top:(config.top+Math.floor(n/config.cols)*(config.height+config.gapY))+'mm',width:config.width+'mm',height:config.height+'mm'});d.onclick=()=>{selected=n;render()};if(a){const i=image(a);if(layout==='info'){const b=el('div'),t=el('div');b.className='info';t.append(el('strong',a.title),el('br'),el('small',a.artist),el('br'),el('small',[a.year,runtimeLabel(a.runtimeMs)].filter(Boolean).join(' · ')));b.append(i,t);d.append(b)}else{i.style.objectFit=layout;d.append(i)}const r=el('div');r.className='entry sheetItem'+(n===selected?' selected':'');const title=button((n+1)+'. '+a.title,()=>{selected=n;render()});title.className='sheetTitle';r.append(image(a),title,button('Remove',()=>{if(writeActive||busy)return;delete slots[n];render();save()}));entries.append(r)}else d.append(el('span',String(n+1)));p.append(d)}$('summary').textContent=used+' of '+count()+' stickers filled · Selected sticker '+(selected+1);scale()}
-function add(a){if(writeActive||busy)return;if(!valid())return;if(slots[selected]&&!confirm('Replace selected sticker?'))return;slots[selected]={...a};for(let i=1;i<=count();i++){const n=(selected+i)%count();if(!slots[n]){selected=n;break}}render();save()}
-let searchResults=[], searchSequence=0;
+ $('print').disabled=$('test').disabled=!dimensionsValid;if(!dimensionsValid){$('summary').textContent=tr('Invalid A4 dimensions');return}for(let n=0;n<count();n++){const a=slots[n],d=el('div');d.className='slot'+(n===selected?' active':'')+(!a?' empty':'');Object.assign(d.style,{left:(config.left+n%config.cols*(config.width+config.gapX))+'mm',top:(config.top+Math.floor(n/config.cols)*(config.height+config.gapY))+'mm',width:config.width+'mm',height:config.height+'mm'});d.onclick=()=>{selected=n;render()};if(a){const i=image(a);if(layout==='info'){const b=el('div'),t=el('div');b.className='info';t.append(el('strong',a.title),el('br'),el('small',a.artist),el('br'),el('small',(a.kind==='podcast_latest'?[tr('Latest episode')]:[a.year,runtimeLabel(a.runtimeMs)].filter(Boolean)).join(' · ')));b.append(i,t);d.append(b)}else{i.style.objectFit=layout;d.append(i)}const r=el('div');r.className='entry sheetItem'+(n===selected?' selected':'');const title=button((n+1)+'. '+a.title,()=>{selected=n;render()});title.className='sheetTitle';r.append(image(a),title,button(tr('Remove'),()=>{if(writeActive||busy)return;delete slots[n];render();save()}));entries.append(r)}else d.append(el('span',String(n+1)));p.append(d)}$('summary').textContent=tr('{used} of {total} stickers filled · Selected sticker {selected}',{used,total:count(),selected:selected+1});scale()}
+function add(a){if(writeActive||busy)return;if(!valid())return;if(slots[selected]&&!confirm(tr('Replace selected sticker?')))return;slots[selected]={...a};for(let i=1;i<=count();i++){const n=(selected+i)%count();if(!slots[n]){selected=n;break}}render();save()}
+let searchResults=[],searchSequence=0,podcastSequence=0,podcastEpisodes=[];
+const episodeResultLimit=20;
+const newestEpisodes=(a,b)=>String(b.releaseDate||'').localeCompare(String(a.releaseDate||''))||b.trackId-a.trackId;
+function catalogueCard(item,kind,show){
+ const date=(item.releaseDate||'').slice(0,10),episode=kind==='episode';
+ return {
+  title:episode?item.trackName:item.collectionName||item.trackName,
+  artist:episode?(show?.title||item.collectionName):item.artistName||'',
+  year:date.slice(0,4),date,
+  art:(item.artworkUrl600||item.artworkUrl160||item.artworkUrl100||show?.art||'').replace('100x100bb','600x600bb'),
+  appleId:kind==='album'?item.collectionId:undefined,
+  contentId:kind==='album'?undefined:item.trackId||item.collectionId,
+  showId:kind==='podcast'?item.collectionId||item.trackId:undefined,
+  kind,runtimeMs:episode?item.trackTimeMillis:undefined,
+ };
+}
+function usableCard(card){
+ return card.title&&card.art&&(card.kind!=='episode'||card.artist&&/^\d{4}-\d{2}-\d{2}$/.test(card.date));
+}
+function resetPodcast(){
+ podcastSequence++;
+ podcastEpisodes=[];
+ $('podcastPanel').hidden=true;
+ $('podcastRange').hidden=true;
+ $('podcastFrom').value=$('podcastTo').value='';
+ $('podcastItems').replaceChildren();
+ $('podcastStatus').textContent=$('podcastRangeStatus').textContent='';
+}
+function podcastRange(){
+ const from=$('podcastFrom').value,to=$('podcastTo').value;
+ return from&&to&&from<=to?podcastEpisodes.filter(card=>card.date>=from&&card.date<=to).reverse():[];
+}
+function renderPodcastRange(){
+ const from=$('podcastFrom').value,to=$('podcastTo').value;
+ const matches=podcastRange();
+ $('podcastAdd').disabled=!matches.length;
+ $('podcastRangeStatus').textContent=from&&to?(from>to?tr('Start date must be on or before end date.'):tr('{count} episodes in date range',{count:matches.length})):'';
+ const episodes=from&&to&&from<=to?matches.reverse():podcastEpisodes;
+ const list=$('podcastItems');list.replaceChildren();
+ const visible=episodes.slice(0,episodeResultLimit);
+ $('podcastStatus').textContent=episodes.length
+  ?tr('Showing {visible} of {total} episodes. Newest first.',{visible:visible.length,total:episodes.length})
+  :from&&to&&from<=to?tr('No episodes in this date range.'):tr('Apple Podcasts returned no available episodes for this show.');
+ for(const card of visible){
+  const row=el('div');row.className='entry podcastEpisode';
+  const details=el('div');details.append(el('strong',card.title),el('small',card.date));
+  row.append(image(card),details,button(tr('Add'),()=>add(card)));list.append(row);
+ }
+}
+async function browsePodcast(show){
+ resetPodcast();
+ const run=podcastSequence;
+ const latest={kind:'podcast_latest',contentId:show.showId,title:show.title,artist:show.artist,art:show.art};
+ const details=el('div');details.append(el('strong',tr('Always play latest episode')),el('small',show.title));
+ $('podcastLatest').replaceChildren(image(latest),details,button(tr('Add'),()=>add(latest)));
+ $('podcastTitle').textContent=tr('{show} episodes',{show:show.title});
+ $('podcastPanel').hidden=false;
+ $('podcastStatus').textContent=tr('Loading episodes…');
+ $('podcastTitle').focus();
+ try{
+  const items=await ws({type:'album_card_studio/podcast_episodes',show_id:show.showId});
+  if(run!==podcastSequence)return;
+  const ordered=items.filter(item=>item.trackId).sort(newestEpisodes);
+  podcastEpisodes=[...new Map(ordered.map(item=>[item.trackId,catalogueCard(item,'episode',show)])).values()].filter(usableCard);
+  $('podcastRange').hidden=!podcastEpisodes.length;
+  renderPodcastRange();
+ }catch(error){
+  if(run===podcastSequence)$('podcastStatus').textContent=tr(error.message||'Could not load episodes.');
+ }
+}
+$('podcastFrom').oninput=$('podcastTo').oninput=renderPodcastRange;
+$('podcastAdd').onclick=()=>{
+ if(!valid()){
+  $('podcastRangeStatus').textContent=tr('Set valid A4 sheet dimensions before adding episodes.');
+  return;
+ }
+ const added=fillEmptyStickers(podcastRange());
+ if(added)$('podcastRangeStatus').textContent=fillSummary(added);
+};
+$('searchKind').onchange=()=>{
+ searchSequence++;resetPodcast();searchResults=[];renderResults();status('');
+};
 const collator=new Intl.Collator(navigator.language||'de',{numeric:true,sensitivity:'base'});
 try{$('sort').value=localStorage.getItem('albumCardStudioSort')||'relevance'}catch{}
 function renderResults(){
@@ -80,10 +363,35 @@ function renderResults(){
  if(mode==='year')results.sort((a,b)=>(a.year||'9999').localeCompare(b.year||'9999')||title(a,b));
  $('searchSort').hidden=results.length<2;
  $('results').replaceChildren();
- for(const album of results){const r=el('div');r.className='entry';r.append(image(album),el('span',album.title+' — '+album.artist+(album.year?' ('+album.year+')':'')),button('Add',()=>add(album)),...(album.kind&&album.kind!=='album'?[button('Custom command',()=>{const command=prompt('Alexa command (without Alexa wake word)',album.command||'');if(command?.trim())add({...album,command:command.trim()})})]:[]));$('results').append(r)}
+ for(const card of results){
+  const row=el('div');row.className='entry';
+  const release=card.kind==='episode'?card.date:card.year;
+  row.append(image(card),el('span',card.title+' — '+card.artist+(release?' ('+release+')':'')));
+  if(card.kind==='podcast'&&card.showId)row.append(button(tr('Browse episodes'),()=>browsePodcast(card)));
+  row.append(button(card.kind==='podcast'?tr('Add show'):tr('Add'),()=>add(card)));
+  if(card.kind!=='album')row.append(button(tr('Custom command'),()=>{
+   const command=prompt(tr('Alexa command (without Alexa wake word)'),card.command||'');
+   if(command?.trim())add({...card,command:command.trim()});
+  }));
+  $('results').append(row);
+ }
 }
 $('sort').onchange=()=>{try{localStorage.setItem('albumCardStudioSort',$('sort').value)}catch{}renderResults()};
-$('search').onsubmit=async e=>{e.preventDefault();const seq=++searchSequence,kind=$('searchKind').value;status('Searching…');searchResults=[];renderResults();try{const results=await ws({type:'album_card_studio/search',query:$('query').value.trim(),kind});if(seq!==searchSequence)return;searchResults=results.map(a=>({title:kind==='episode'?a.trackName:a.collectionName||a.trackName,artist:kind==='episode'?a.collectionName:a.artistName||'',year:(a.releaseDate||'').slice(0,4),date:(a.releaseDate||'').slice(0,10),art:(a.artworkUrl600||a.artworkUrl100||'').replace('100x100bb','600x600bb'),appleId:kind==='album'?a.collectionId:undefined,contentId:kind==='album'?undefined:a.trackId||a.collectionId,kind,runtimeMs:kind==='episode'?a.trackTimeMillis:undefined})).filter(a=>a.title&&a.art&&(kind!=='episode'||a.artist&&/^\d{4}-\d{2}-\d{2}$/.test(a.date)));renderResults();status(searchResults.length+' results')}catch(e){if(seq===searchSequence)status(e.message||'Search failed')}};
+$('search').onsubmit=async e=>{
+ e.preventDefault();
+ const seq=++searchSequence,kind=$('searchKind').value;
+ resetPodcast();status(tr('Searching…'));searchResults=[];renderResults();
+ try{
+  const results=await ws({type:'album_card_studio/search',query:$('query').value.trim(),kind});
+  if(seq!==searchSequence)return;
+  if(kind==='episode')results.sort(newestEpisodes);
+  searchResults=results.map(item=>catalogueCard(item,kind)).filter(usableCard);
+  const matches=searchResults.length;
+  if(kind==='episode')searchResults=searchResults.slice(0,episodeResultLimit);
+  renderResults();
+  status(matches>searchResults.length?tr('Showing the {visible} most recent of {total} matches.',{visible:searchResults.length,total:matches}):tr('{count} results',{count:matches}));
+ }catch(e){if(seq===searchSequence)status(tr(e.message||'Search failed'))}
+};
 let rangeRows=[],rangeRun=0;
 const rangeStatus=t=>$('rangeStatus').textContent=t;
 const normalize=s=>String(s||'').normalize('NFKC').toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
@@ -97,10 +405,10 @@ function rangeAlbum(a){return {title:a.collectionName,artist:a.artistName||'',ye
 function rangeRender(){
  const box=$('rangeMatches');box.replaceChildren();
  for(const row of rangeRows){
- const line=el('div');line.className='entry';line.append(el('span','Episode '+String(row.number).padStart(2,'0')));
- if(!row.matches.length)line.append(el('small','Not found'));
+ const line=el('div');line.className='entry';line.append(el('span',tr('Episode {number}',{number:String(row.number).padStart(2,'0')})));
+ if(!row.matches.length)line.append(el('small',tr('Not found')));
  else{
- const select=el('select');const blank=el('option','Skip / choose edition');blank.value='';select.append(blank);
+ const select=el('select');const blank=el('option',tr('Skip / choose edition'));blank.value='';select.append(blank);
  row.matches.forEach((a,i)=>{const o=el('option',a.title+' — '+a.artist+(a.year?' ('+a.year+')':''));o.value=String(i);select.append(o)});
  select.value=row.choice===null?'':String(row.choice);select.onchange=()=>{row.choice=select.value===''?null:Number(select.value);$('rangeAdd').disabled=!rangeRows.some(r=>r.choice!==null)};line.append(select);
  if(row.choice!==null)line.append(image(row.matches[row.choice]));
@@ -112,51 +420,64 @@ function rangeRender(){
 $('rangeFind').onclick=async()=>{
  if(busy)return;
  const series=$('rangeSeries').value.trim()||$('query').value.trim(),from=Number($('rangeFrom').value),to=Number($('rangeTo').value);
- if(!series||!normalize(series)||!$('rangeFrom').value||!$('rangeTo').value||!Number.isInteger(from)||!Number.isInteger(to)||from<0||to>9999||to<from||to-from>=100){rangeStatus('Enter a series and a valid range of up to 100 episodes.');return}
+ if(!series||!normalize(series)||!$('rangeFrom').value||!$('rangeTo').value||!Number.isInteger(from)||!Number.isInteger(to)||from<0||to>9999||to<from||to-from>=100){rangeStatus(tr('Enter a series and a valid range of up to 100 episodes.'));return}
  const run=++rangeRun;rangeRows=[];rangeRender();$('rangeFind').disabled=true;
  try{
  const base=await ws({type:'album_card_studio/search',query:series});const seriesKey=normalize(series);
  const matches=(items,n)=>items.filter(a=>a.collectionName&&a.artworkUrl100&&episodeNumber(a.collectionName)===n&&[a.collectionName,a.artistName].some(s=>normalize(s).includes(seriesKey)));
  for(let n=from;n<=to;n++){
  if(run!==rangeRun)return;
- rangeStatus('Finding episode '+n+' of '+to+'…');
+ rangeStatus(tr('Finding episode {number} of {last}…',{number:n,last:to}));
  let found=matches(base,n);
- if(!found.length){try{found=matches(await ws({type:'album_card_studio/search',query:series+' '+n}),n)}catch(e){rangeStatus('Search failed at episode '+n+': '+(e.message||e));return}}
+ if(!found.length){try{found=matches(await ws({type:'album_card_studio/search',query:series+' '+n}),n)}catch(e){rangeStatus(tr('Search failed at episode {number}: {error}',{number:n,error:tr(e.message||String(e))}));return}}
  const unique=[...new Map(found.map(a=>[a.collectionId||a.collectionName+'|'+a.artistName,a])).values()].map(rangeAlbum);
  rangeRows.push({number:n,matches:unique,choice:unique.length===1?0:null});rangeRender();
  }
- rangeStatus(rangeRows.filter(r=>r.matches.length).length+' of '+rangeRows.length+' episodes found. Choose editions where needed.');
- }catch(e){rangeStatus(e.message||String(e))}finally{if(run===rangeRun)$('rangeFind').disabled=false}
+ rangeStatus(tr('{found} of {total} episodes found. Choose editions where needed.',{found:rangeRows.filter(r=>r.matches.length).length,total:rangeRows.length}));
+ }catch(e){rangeStatus(tr(e.message||String(e)))}finally{if(run===rangeRun)$('rangeFind').disabled=false}
 };
-$('rangeAdd').onclick=()=>{
- if(busy||!valid())return;
- const albums=rangeRows.filter(r=>r.choice!==null).map(r=>r.matches[r.choice]);
- const existing=new Set(Object.values(slots).map(key)),fresh=albums.filter(a=>{const k=key(a);if(existing.has(k))return false;existing.add(k);return true});
+function fillEmptyStickers(cards){
+ if(busy||writeActive||!valid()||!cards.length)return;
+ const existing=new Set(Object.values(slots).map(key)),fresh=cards.filter(a=>{const k=key(a);if(existing.has(k))return false;existing.add(k);return true});
  const empty=Array.from({length:count()},(_,n)=>n).filter(n=>!slots[n]);
  const added=Math.min(empty.length,fresh.length);
  for(let i=0;i<added;i++)slots[empty[i]]={...fresh[i]};
  if(empty.length>added)selected=empty[added];render();save();
- rangeStatus('Added '+added+'; '+(albums.length-fresh.length)+' already on sheet; '+(fresh.length-added)+' did not fit. Clear or print the sheet before adding the remainder.');
+ return {added,duplicates:cards.length-fresh.length,remaining:fresh.length-added};
+}
+function fillSummary({added,duplicates,remaining}){
+ return tr('Added {added} · {duplicates} already on sheet · {remaining} did not fit',{added,duplicates,remaining});
+}
+$('rangeAdd').onclick=()=>{
+ const added=fillEmptyStickers(rangeRows.filter(r=>r.choice!==null).map(r=>r.matches[r.choice]));
+ if(added)rangeStatus(fillSummary(added));
 };
 function metadata(t){try{return t.description?.startsWith(marker)?JSON.parse(t.description.slice(marker.length)):null}catch{return null}}
-const key=a=>a.appleId?'apple:'+a.appleId:a.contentId?(a.kind+':'+a.contentId):(a.kind&&a.kind!=='album'?a.kind+':':'manual:')+a.title.trim().toLowerCase()+'|'+a.artist.trim().toLowerCase()+(a.date?'|'+a.date:'');
+const key=a=>a.appleId?'apple:'+a.appleId:a.contentId?(a.kind+':'+a.contentId):(a.kind&&a.kind!=='album'?a.kind+':':'manual:')+(a.title||'').trim().toLowerCase()+'|'+(a.artist||'').trim().toLowerCase()+(a.date?'|'+a.date:'');
 const tags=()=>ws({type:'tag/list'}),id=t=>t.id||t.tag_id;
-async function register(a){if(!managed(name(a)))throw Error('Unsupported audio tag name');const all=await tags();let t=all.find(x=>metadata(x)?.key===key(a));if(!t&&all.some(x=>x.name===name(a)))throw Error('Tag name already exists');if(!t){const uuid=crypto.randomUUID?.()||'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=crypto.getRandomValues(new Uint8Array(1))[0]&15;return (c==='x'?r:(r&3)|8).toString(16)});const description=marker+JSON.stringify({...a,key:key(a)});if(description.length>1500000)throw Error('Artwork too large');await ws({type:'tag/create',tag_id:uuid,name:name(a),description});t=(await tags()).find(x=>id(x)===uuid);if(!t)throw Error('Registration not confirmed; refresh before retrying')}a.tagId=id(t);a.tag=t.name;save();render();status('Registered: '+a.tag)}
-async function registerOne(a){if(busy)return;busy=true;try{await register(a);await library()}catch(e){status(e.message||String(e))}finally{busy=false}}
+async function register(a){if(!managed(name(a)))throw Error(tr('Unsupported audio tag name'));const all=await tags();let t=all.find(x=>metadata(x)?.key===key(a));if(!t&&all.some(x=>x.name===name(a)))throw Error(tr('Tag name already exists'));if(!t){const uuid=crypto.randomUUID?.()||'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=crypto.getRandomValues(new Uint8Array(1))[0]&15;return (c==='x'?r:(r&3)|8).toString(16)});const description=marker+JSON.stringify({...a,key:key(a)});if(description.length>1500000)throw Error(tr('Artwork too large'));await ws({type:'tag/create',tag_id:uuid,name:name(a),description});t=(await tags()).find(x=>id(x)===uuid);if(!t)throw Error(tr('Registration not confirmed; refresh before retrying'))}a.tagId=id(t);a.tag=t.name;save();render();status(tr('Registered: {tag}',{tag:a.tag}))}
+async function registerOne(a){if(busy)return;busy=true;try{await register(a);await library()}catch(e){status(tr(e.message||String(e)))}finally{busy=false}}
 let writeQueue=[],writeIndex=0,writeRun=0,writeUnsub=null,writeTimer=null,writeActive=false,writeIssued=false;
 let writerBlocked=false,writerDeadline=0,writerClockTimer=null,writerServicePending=null;
 const writeStatus=t=>$('writeStatus').textContent=t;
-function writerPhase(phase,title,message){
+function writerPhase(phase,title,message,step=0){
  $('writerFeedback').dataset.phase=phase;$('writerPhase').textContent=title;writeStatus(message);
- const item=el('li',new Date().toLocaleTimeString()+' — '+title+': '+message);$('writerHistory').prepend(item);
+ $('writerSteps').hidden=!step;
+ for(const [index,item] of [...$('writerSteps').children].entries()){
+  item.toggleAttribute('data-complete',index+1<step);
+  if(index+1===step)item.setAttribute('aria-current','step');
+  else item.removeAttribute('aria-current');
+ }
+ $('writeFinished').hidden=phase!=='awaiting-write';
+ const item=el('li',new Date().toLocaleTimeString(studioLocale)+' — '+title+': '+message);$('writerHistory').prepend(item);
  while($('writerHistory').children.length>30)$('writerHistory').lastChild.remove();
  $('writerProgress').max=Math.max(1,writeQueue.length);$('writerProgress').value=writeIndex;
- $('writerCount').textContent=writeQueue.length?writeIndex+' of '+writeQueue.length+' cards verified':'';
+ $('writerCount').textContent=step&&writeQueue.length?tr('{done} of {total} cards verified',{done:writeIndex,total:writeQueue.length}):'';
 }
 function writerLock(locked){for(const id of ['writer','refreshWriters','cancelWriter','writerAlbum','writerRegister','writerProgram','writerLink'])$(id).disabled=locked}
-function writerCountdown(){clearInterval(writerClockTimer);writerDeadline=Date.now()+90000;const tick=()=>$('writerClock').textContent='Verification time remaining: '+Math.max(0,Math.ceil((writerDeadline-Date.now())/1000))+' s';tick();writerClockTimer=setInterval(tick,1000)}
+function writerCountdown(){clearInterval(writerClockTimer);writerDeadline=Date.now()+90000;const tick=()=>$('writerClock').textContent=tr('Verification time remaining: {seconds} s',{seconds:Math.max(0,Math.ceil((writerDeadline-Date.now())/1000))});tick();writerClockTimer=setInterval(tick,1000)}
 function writerStopClock(){clearInterval(writerClockTimer);$('writerClock').textContent=''}
-$('writerReset').onclick=()=>{if(writerServicePending)return;writerBlocked=false;endPause();$('writerReset').hidden=true;writerLock(false);writerPhase('idle','Ready','Reader cancellation acknowledged. Choose an album or program the sheet again.');};
+$('writerReset').onclick=()=>{if(writerServicePending)return;writerBlocked=false;endPause();$('writerReset').hidden=true;writerLock(false);writerPhase('idle',tr('Ready'),tr('Reader cancellation acknowledged. Choose an album or program the sheet again.'));};
 
 const action=(domain,service,data)=>window.frameElement.studioAction(domain,service,data);
 let writerRefreshSequence=0;
@@ -176,7 +497,7 @@ async function refreshWriters(){
   if(ids.includes(selected))select.value=selected;
  };
  populate({});
- if(!ids.length){writeStatus('No ESPHome write_tag_id action found. Refresh readers after Home Assistant connects.');return}
+ if(!ids.length){if(!writeActive&&!busy)writeStatus(tr('No NFC writer found. Connect an ESPHome reader and refresh readers.'));return}
  try{
   const [devices,entities,entries]=await Promise.all([ws({type:'config/device_registry/list'}),ws({type:'config/entity_registry/list'}).catch(()=>[]),ws({type:'config_entries/get',domain:'esphome'}).catch(()=>[])]);
   if(run!==writerRefreshSequence)return;
@@ -201,162 +522,454 @@ $('writer').onchange=()=>localStorage.setItem('albumCardStudioWriter',$('writer'
 $('cancelWriter').value=localStorage.getItem('albumCardStudioCancelWriter')||'';
 $('cancelWriter').onchange=()=>localStorage.setItem('albumCardStudioCancelWriter',$('cancelWriter').value.trim());
 function stopListening(){clearTimeout(writeTimer);if(writeUnsub){writeUnsub();writeUnsub=null}}
-async function cancelWriting(reason='Cancelled by user'){
+async function cancelWriting(reason=tr('Cancelled by user')){
  const issued=writeIssued;writeRun++;stopListening();writerStopClock();writeActive=false;writeIssued=false;busy=false;$('writeNext').hidden=true;$('writeCancel').hidden=true;
  writerBlocked=issued;writerLock(issued);if(!issued)endPause();
  if(issued){
-  writerPhase('error',reason,'Remove all cards. The reader may still be armed. Press Cancel writing on the selected reader device page.');
+  writerPhase('error',reason,tr('Remove all cards. The reader may still be armed. Press Cancel writing on the selected reader device page.'));
   if(writerServicePending){try{await writerServicePending}catch(e){}}
   $('writerReset').hidden=false;
- }else{writerLock(false);writerPhase('idle',reason,'No writing command is pending. You can start again.')}
+ }else{writerLock(false);writerPhase('idle',reason,tr('No writing command is pending. You can start again.'))}
 }
 $('writeCancel').onclick=()=>cancelWriting();
 async function startWriting(albums){
  showTab('writer');
- if(writerBlocked){writeStatus('Cancel the pending hardware write and acknowledge it before starting again.');return}
- if(busy||writeActive){writeStatus('A task is already active. Finish or cancel it first.');return}
- if(!albums.length){writerPhase('error','No albums selected','Add albums in Cover Studio first.');return}
- if(!$('writer').value){await refreshWriters();if(!$('writer').value){writerPhase('error','No reader found','Check ESPHome connectivity and refresh readers.');return}}
+ if(writerBlocked){writeStatus(tr('Cancel the pending hardware write and acknowledge it before starting again.'));return}
+ if(busy||writeActive){writeStatus(tr('A task is already active. Finish or cancel it first.'));return}
+ if(!albums.length){writerPhase('error',tr('No albums selected'),tr('Add albums in Cover Studio first.'));return}
+ if(!$('writer').value){await refreshWriters();if(!$('writer').value){writerPhase('error',tr('No reader found'),tr('Check ESPHome connectivity and refresh readers.'));return}}
  if(busy||writeActive||writerBlocked)return;
- cancelScan();busy=true;try{await beginPause()}catch(e){busy=false;writerPhase('error','Cannot pause playback',e.message||String(e));return}busy=false;writeQueue=albums;writeIndex=0;writeActive=true;writerLock(true);$('writerHistory').replaceChildren();$('writeCancel').hidden=false;nextPrompt();
+ cancelScan('');
+ busy=true;writeQueue=albums;writeIndex=0;
+ $('writerHistory').replaceChildren();
+ writerPhase('working',tr('Preparing reader'),tr('Pausing Studio playback for programming.'));
+ try{await beginPause()}catch(e){busy=false;writerPhase('error',tr('Cannot pause playback'),tr(e.message||String(e)));return}
+ busy=false;writeActive=true;writerLock(true);$('writeCancel').hidden=false;
+ await programNextCard();
 }
-function nextPrompt(){
- if(writeIndex>=writeQueue.length){writeActive=false;endPause();writerLock(false);$('writeNext').hidden=true;$('writeCancel').hidden=true;writerPhase('done','Batch complete',writeIndex+' cards verified by matching scan.');return}
- $('writeNext').hidden=true;writerPhase('idle','Card '+(writeIndex+1)+' of '+writeQueue.length,writeQueue[writeIndex].title+' — remove all cards from '+$('writer').selectedOptions[0].textContent+' before confirming.');
- const run=writeRun;setTimeout(()=>{if(run===writeRun&&writeActive&&!busy)programNextCard()},0);
-}
+$('writeNext').onclick=()=>programNextCard();
+$('writeFinished').onclick=()=>{
+ if(!writeActive||$('writeFinished').hidden)return;
+ writerPhase('waiting',tr('Waiting for verification scan'),tr('Remove the card, then present it again. Studio will compare the scanned tag ID with the registered ID.'),3);
+};
 $('batchWrite').onclick=()=>startWriting(Object.entries(slots).filter(([n])=>+n<count()).sort((a,b)=>+a[0]-+b[0]).map(([,a])=>a));
 async function programNextCard(){
  if(!writeActive||busy||writerBlocked)return;
  const album=writeQueue[writeIndex],service=$('writer').value;
- if(!service){await cancelWriting('No reader selected');return}
- if(!confirm('Card '+(writeIndex+1)+' of '+writeQueue.length+' — '+album.title+'\n\nRemove all cards from '+$('writer').selectedOptions[0].textContent+' before pressing OK. The reader will arm automatically. The next card presented will be overwritten. Use a blank or intentionally replaceable card.')){await cancelWriting('Programming cancelled');return}
+ if(!service){await cancelWriting(tr('No reader selected'));return}
+ if(!confirm(tr('Card {number} of {total} — {title}\n\nRemove all cards from {reader} before pressing OK. The reader will arm automatically. The next card presented will be overwritten. Use a blank or intentionally replaceable card.',{number:writeIndex+1,total:writeQueue.length,title:album.title,reader:$('writer').selectedOptions[0].textContent}))){await cancelWriting(tr('Programming cancelled'));return}
  const run=++writeRun;busy=true;$('writeNext').hidden=true;
  try{
- writerPhase('working','Registering tag','Checking or creating the Home Assistant tag for '+album.title+'…');
+ writerPhase('working',tr('Registering tag'),tr('Checking or creating the Home Assistant tag for {title}…',{title:album.title}),1);
  await register(album);if(run!==writeRun)return;
- const expected=album.tagId;if(!expected)throw Error('No registered tag ID returned');
- writerPhase('working','Tag registered','ID: '+expected+'. Preparing scan listener.');
+ const expected=album.tagId;if(!expected)throw Error(tr('No registered tag ID returned'));
+ writerPhase('working',tr('Tag registered'),tr('Preparing the scan listener for {title}.',{title:album.title}),2);
  let armed=false;
  const unsub=await window.frameElement.studioSubscribe(async event=>{
  if(run!==writeRun||!armed)return;
- if(event.data?.tag_id!==expected){writeStatus('Different tag scanned. Expected '+expected+'. Remove it and rescan the intended card.');return}
+ if(event.data?.tag_id!==expected){writeStatus(tr('A different tag was scanned. Remove it and re-read the intended card.'));return}
  armed=false;stopListening();writerStopClock();writeIssued=false;album.verifiedAt=new Date().toISOString();save();
+ writerPhase('working',tr('Matching scan received'),tr('Saving verification for {title}…',{title:album.title}),3);
  let persisted=false;
  try{
  const t=(await tags()).find(t=>id(t)===expected),meta=t&&metadata(t);
- if(!t||!meta||meta.key!==key(album))throw Error('Registered tag metadata not found');
+ if(!t||!meta||meta.key!==key(album))throw Error(tr('Registered tag metadata not found'));
  await ws({type:'tag/update',tag_id:expected,name:t.name,description:marker+JSON.stringify({...meta,verifiedAt:album.verifiedAt})});persisted=true;
  }catch(e){console.warn('Could not persist write verification',e)}
  if(run!==writeRun)return;busy=false;writeIndex++;
- writerPhase('done','Matching scan received',album.title+' — expected ID observed. Remove the card.'+(persisted?'':' Verification metadata could not be saved; registry will show scan evidence only.'));nextPrompt();library().catch(console.warn);
+ const complete=writeIndex>=writeQueue.length;
+ if(complete){writeActive=false;endPause();writerLock(false);$('writeCancel').hidden=true}
+ $('writeNext').hidden=complete;
+ writerPhase('done',complete?(writeQueue.length===1?tr('Card verified'):tr('Batch complete')):tr('Card verified'),
+  tr('{title} matched the registered ID. Remove the card.',{title:album.title})+
+  (persisted?'':' '+tr('The verification record could not be saved.'))+
+  (complete?'':' '+tr('Choose Write next card when the reader is clear.')),4);
+ library().catch(console.warn);
  });
  if(run!==writeRun){unsub();return}writeUnsub=unsub;
- writerPhase('working','Sending write command','Waiting for Home Assistant to accept the reader action. Keep cards away.');
+ writerPhase('working',tr('Sending write command'),tr('Waiting for Home Assistant to accept the reader action. Keep cards away.'),2);
  writeIssued=true;const pending=action('esphome',service,{tag_id:expected});writerServicePending=pending;try{await pending}finally{if(writerServicePending===pending)writerServicePending=null}if(run!==writeRun)return;
- armed=true;writerPhase('working','Reader command accepted','Place the intended card on the reader now. Remove it after the reader signals writing, then present it again to verify. Studio playback is paused; external automations may still run.');writerCountdown();
- writeTimer=setTimeout(()=>{if(run===writeRun)cancelWriting('Verification timed out')},90000);
- }catch(e){if(run!==writeRun)return;const issued=writeIssued;await cancelWriting('Programming failed');writerPhase('error','Programming failed',(e.message||String(e))+(issued?' — cancel writing on the reader before retrying.':' — registration may already exist; retry when ready.'))}
+ armed=true;writerPhase('awaiting-write',tr('Ready to write'),tr('Place the intended card on the reader. When the reader signals completion, remove the card and re-read it. You can mark the write complete here while you wait for the re-read.'),2);writerCountdown();
+ writeTimer=setTimeout(()=>{if(run===writeRun)cancelWriting(tr('Verification timed out'))},90000);
+ }catch(e){if(run!==writeRun)return;const issued=writeIssued;await cancelWriting(tr('Programming failed'));writerPhase('error',tr('Programming failed'),(tr(e.message||String(e)))+(issued?' — '+tr('Cancel writing on the reader before retrying.'):' — '+tr('Registration may already exist; retry when ready.')))}
 }
 setTimeout(refreshWriters,500);
 let libraryTags=[], pendingScan=null, unsubscribeScan=null, scanTimer=null, scanGeneration=0;
-function cancelScan(message='Scan cancelled'){scanGeneration++;pendingScan=null;clearTimeout(scanTimer);if(unsubscribeScan){unsubscribeScan();unsubscribeScan=null}$('cancelScan').hidden=true;$('scanStatus').textContent=message}
+function cancelScan(message=tr('Scan cancelled')){scanGeneration++;pendingScan=null;clearTimeout(scanTimer);if(unsubscribeScan){unsubscribeScan();unsubscribeScan=null}$('cancelScan').hidden=true;$('scanStatus').textContent=message}
 $('cancelScan').onclick=()=>cancelScan();
 async function armScan(a){
  if(busy)return;
- if(a.tagId){status('This album already has a registered tag. Use the existing card or remove its registration first.');return}
- cancelScan();const generation=scanGeneration;pendingScan=a;$('cancelScan').hidden=false;$('scanStatus').textContent='Waiting for a scan: '+a.title+' (60 seconds)';
+ if(a.tagId){status(tr('This album already has a registered tag. Use the existing card or remove its registration first.'));return}
+ cancelScan();const generation=scanGeneration;pendingScan=a;$('cancelScan').hidden=false;$('scanStatus').textContent=tr('Waiting for a scan: {title} (60 seconds)',{title:a.title});
  try{
  const unsub=await window.frameElement.studioSubscribe(async event=>{
  if(generation!==scanGeneration||!pendingScan||!event.data?.tag_id)return;
- const album=pendingScan,tagId=String(event.data.tag_id);cancelScan('Detected '+tagId);
+ const album=pendingScan,tagId=String(event.data.tag_id);cancelScan(tr('Detected {id}',{id:tagId}));
  if(busy)return;busy=true;
  try{
  const all=await tags(),existing=all.find(t=>id(t)===tagId),duplicate=all.find(t=>id(t)!==tagId&&(metadata(t)?.key===key(album)||t.name===name(album)));
- if(duplicate)throw Error('Album already registered to another tag');
- if(existing&&(existing.name||existing.description)&&metadata(existing)?.key!==key(album))throw Error('Tag already has a name or description; use an unused tag to avoid overwriting it');
- if(!managed(name(album)))throw Error('Unsupported audio tag name');
- if(!confirm('Link '+album.title+' to scanned tag '+tagId+'?'))return;
- const description=marker+JSON.stringify({...album,key:key(album)});if(description.length>1500000)throw Error('Artwork too large');
+ if(duplicate)throw Error(tr('Album already registered to another tag'));
+ if(existing&&(existing.name||existing.description)&&metadata(existing)?.key!==key(album))throw Error(tr('Tag already has a name or description; use an unused tag to avoid overwriting it'));
+ if(!managed(name(album)))throw Error(tr('Unsupported audio tag name'));
+ if(!confirm(tr('Link {title} to scanned tag {id}?',{title:album.title,id:tagId})))return;
+ const description=marker+JSON.stringify({...album,key:key(album)});if(description.length>1500000)throw Error(tr('Artwork too large'));
  if(existing)await ws({type:'tag/update',tag_id:tagId,name:name(album),description});
  else {try{await ws({type:'tag/create',tag_id:tagId,name:name(album),description})}catch(err){const latest=(await tags()).find(t=>id(t)===tagId);if(!latest||latest.name||latest.description)throw err;await ws({type:'tag/update',tag_id:tagId,name:name(album),description})}}
- const verified=(await tags()).find(t=>id(t)===tagId&&metadata(t)?.key===key(album));if(!verified)throw Error('Link not confirmed');
- album.tagId=tagId;album.tag=verified.name;save();render();await library();$('scanStatus').textContent='Linked '+album.title;status('Tag linked');
- }catch(e){$('scanStatus').textContent=e.message||String(e)}finally{busy=false}
+ const verified=(await tags()).find(t=>id(t)===tagId&&metadata(t)?.key===key(album));if(!verified)throw Error(tr('Link not confirmed'));
+ album.tagId=tagId;album.tag=verified.name;save();render();await library();$('scanStatus').textContent=tr('Linked {title}',{title:album.title});status(tr('Tag linked'));
+ }catch(e){$('scanStatus').textContent=tr(e.message||String(e))}finally{busy=false}
  });
- if(generation!==scanGeneration){unsub();return}unsubscribeScan=unsub;scanTimer=setTimeout(()=>cancelScan('Scan timed out. Try again.'),60000);
- }catch(e){cancelScan(e.message||String(e))}
+ if(generation!==scanGeneration){unsub();return}unsubscribeScan=unsub;scanTimer=setTimeout(()=>cancelScan(tr('Scan timed out. Try again.')),60000);
+ }catch(e){cancelScan(tr(e.message||String(e)))}
 }
 window.addEventListener('pagehide',()=>cancelScan());
+const tagActionPaths={
+ print:'M6 9V3h12v6 M6 17H3V9h18v8h-3 M6 14h12v7H6z M6 12h1',
+ write:'M4 16l-1 5 5-1L20 8l-4-4z M14 6l4 4',
+ copy:'M8 8h12v12H8z M16 8V4H4v12h4',
+ remove:'M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 10v7 M14 10v7',
+ register:'M5 5h14v14H5z M12 8v8 M8 12h8',
+ program:'M4 4h7v16H4z M7 12h1 M14 8q4 4 0 8 M17 5q7 7 0 14',
+};
+function tagAction(icon,label,handler,accessibleName=label){
+ const control=button('',handler),namespace='http://www.w3.org/2000/svg';
+ const svg=document.createElementNS(namespace,'svg'),path=document.createElementNS(namespace,'path');
+ control.className='tagAction';control.title=label;control.setAttribute('aria-label',accessibleName);
+ svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+ svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');
+ svg.setAttribute('stroke-width','1.7');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');
+ path.setAttribute('d',tagActionPaths[icon]);svg.append(path);control.append(svg);
+ return control;
+}
+let tagAutomationRefs=new Map(),tagAutomationRequest=0;
+function automationReferenceGroup(label,entries,isEnabled){
+ const group=el('details'),list=el('ul');
+ group.className='tagAutomationGroup';
+ group.append(el('summary',label),list);
+ for(const automation of entries){
+  const row=el('li');
+  const state=automation.state==='off'?tr('Disabled'):
+   !isEnabled(automation)?tr('Trigger disabled'):automation.state==='on'?tr('Enabled'):tr('Unknown');
+  row.append(el('span',automation.name||automation.entity_id),el('small',automation.entity_id+' · '+state));
+  list.append(row);
+ }
+ return group;
+}
+async function loadTagAutomations(){
+ const run=++tagAutomationRequest,info=$('tagAutomationInfo'),status=$('tagAutomationStatus');
+ info.hidden=false;
+ status.textContent=tr('Looking up tag automations…');
+ try{
+  const data=await ws({type:'album_card_studio/diagnostics'});
+  if(run!==tagAutomationRequest)return;
+  if(!data.tag_references_available)throw Error(tr('Tag automation references are unavailable.'));
+  const byTag=new Map(),anyTag=[];
+  const ordered=[...data.automations].sort((a,b)=>collator.compare(a.name||a.entity_id,b.name||b.entity_id));
+  for(const automation of ordered){
+   if(automation.any_tag)anyTag.push(automation);
+   for(const tagId of automation.tag_ids){
+    if(!byTag.has(tagId))byTag.set(tagId,[]);
+    byTag.get(tagId).push(automation);
+   }
+  }
+  tagAutomationRefs=byTag;
+  const broad=$('tagAutomationBroad');
+  broad.replaceChildren();
+  if(anyTag.length)broad.append(automationReferenceGroup(tr('Any tag ID ({count})',{count:anyTag.length}),anyTag,a=>a.any_tag_enabled));
+  status.textContent=tr('Matches come from configured triggers. Conditions and indirect triggers can affect what runs.');
+  renderLibrary();
+ }catch(error){
+  if(run===tagAutomationRequest){
+   tagAutomationRefs=new Map();$('tagAutomationBroad').replaceChildren();
+   status.textContent=tr('Tag automation references are unavailable.');renderLibrary();
+  }
+ }
+}
 function renderLibrary(){
  const l=$('library'),q=$('libraryFilter').value.toLocaleLowerCase(),albumOnly=$('libraryScope').value==='album';
  const albums=libraryTags.filter(t=>managed(t.name));
  const pending=Object.entries(slots).filter(([n,a])=>+n<count()&&!libraryTags.some(t=>(a.tagId&&id(t)===a.tagId)||t.name===name(a)||metadata(t)?.key===key(a))).map(([,a])=>a);
- $('libraryCount').replaceChildren();for(const [value,label] of [[albums.length,'Registered audio cards'],[albums.filter(t=>metadata(t)?.verifiedAt||t.last_scanned).length,'Scanned / verified'],[pending.length,'Awaiting registration'],[libraryTags.length,'All HA tags']]){const metric=el('div');metric.append(el('strong',String(value)),el('small',label));$('libraryCount').append(metric)}
+ $('libraryCount').replaceChildren();for(const [value,label] of [[albums.length,tr('Registered audio cards')],[albums.filter(t=>metadata(t)?.verifiedAt||t.last_scanned).length,tr('Scanned / verified')],[pending.length,tr('Awaiting registration')],[libraryTags.length,tr('All HA tags')]]){const metric=el('div');metric.append(el('strong',String(value)),el('small',label));$('libraryCount').append(metric)}
  l.replaceChildren();
- const rows=libraryTags.filter(t=>!albumOnly||managed(t.name)).map(t=>({t,a:metadata(t),title:t.name||'Unnamed tag',tagId:id(t)}));
+ const rows=libraryTags.filter(t=>!albumOnly||managed(t.name)).map(t=>({t,a:metadata(t),title:t.name||tr('Unnamed tag'),tagId:id(t)}));
  rows.push(...pending.map(a=>({a,title:name(a),tagId:''})));
- const filtered=rows.filter(x=>(x.title+' '+x.tagId).toLocaleLowerCase().includes(q)).sort((a,b)=>collator.compare(a.title,b.title));
- const head=el('div');head.className='tagrow taghead';for(const label of ['Cover','Album / tag','Registration','Tag written','Last scan','Actions'])head.append(el('span',label));l.append(head);
+ const filtered=rows.filter(x=>{
+  const refs=albumOnly?[]:tagAutomationRefs.get(x.tagId)||[];
+  return [x.title,x.tagId,...refs.flatMap(a=>[a.name,a.entity_id])].join(' ').toLocaleLowerCase().includes(q);
+ }).sort((a,b)=>collator.compare(a.title,b.title));
+ const head=el('div');head.className='tagrow taghead';for(const label of [tr('Cover'),tr('Album / tag'),tr('Registration'),tr('NFC status'),tr('Last scan'),tr('Actions')])head.append(el('span',label));l.append(head);
  for(const {t,a,title,tagId} of filtered){
- const r=el('div'),details=el('div'),actions=el('div'),registration=el('span',t?'✓ Registered':'Not registered'),scan=el('small',t?.last_scanned?new Date(t.last_scanned).toLocaleString():t?'Never scanned':'—');
+ const r=el('div'),details=el('div'),actions=el('div'),registration=el('span',t?tr('✓ Registered'):tr('Not registered')),scan=el('small',t?.last_scanned?new Date(t.last_scanned).toLocaleString(studioLocale):t?tr('Never scanned'):'—');
  r.className='tagrow';details.className='tagdetails';actions.className='tagactions';registration.className='tagregistration '+(t?'registered':'pending');scan.className='tagscan';
- r.append(a?.art?image(a):el('span','NFC'));details.append(el('strong',title));if(tagId)details.append(el('small',tagId));const written=el('span',!t?'—':a?.verifiedAt?'✓ Verified':t.last_scanned?'Scanned':'Not verified');written.className='tagregistration tagwritten '+(t&&(a?.verifiedAt||t.last_scanned)?'registered':'pending');if(a?.verifiedAt)written.title='Matching verification scan: '+new Date(a.verifiedAt).toLocaleString();
+ r.append(a?.art?image(a):el('span','NFC'));details.append(el('strong',title));if(tagId)details.append(el('small',tagId));const written=el('span',!t?'—':a?.verifiedAt?tr('✓ Verified'):t.last_scanned?tr('Scanned'):tr('Not verified'));written.className='tagregistration tagwritten '+(t&&(a?.verifiedAt||t.last_scanned)?'registered':'pending');if(a?.verifiedAt)written.title=tr('Matching verification scan: {time}',{time:new Date(a.verifiedAt).toLocaleString(studioLocale)});
+ const refs=albumOnly?[]:tagAutomationRefs.get(tagId)||[];
+ if(refs.length){
+  const first=refs[0].name||refs[0].entity_id;
+  const label=refs.length>1?tr('{name} +{count} more',{name:first,count:refs.length-1}):first;
+  details.append(automationReferenceGroup(label,refs,automation=>automation.enabled_tag_ids.includes(tagId)));
+ }
  const statuses=el('div');
  statuses.className='tagstatuses';
  statuses.append(registration,written);
  r.append(details,statuses,scan);
- if(t&&a)actions.append(button('Reprint',()=>{showTab('covers');add({...a,tag:t.name,tagId})}),button('Write replacement',()=>startWriting([{...a,tag:t.name,tagId}])));
- if(t)actions.append(button('Copy ID',async()=>{try{await navigator.clipboard.writeText(tagId);status('Tag ID copied')}catch{prompt('Copy tag ID',tagId)}}));
- else actions.append(button('Register',()=>registerOne(a)),button('Register & write',()=>startWriting([a])));
+ if(t&&a)actions.append(tagAction('print',tr('Reprint'),()=>{showTab('covers');add({...a,tag:t.name,tagId})}),tagAction('write',tr('Write replacement'),()=>startWriting([{...a,tag:t.name,tagId}])));
+ if(t)actions.append(tagAction('copy',tr('Copy ID'),async()=>{try{await navigator.clipboard.writeText(tagId);status(tr('Tag ID copied'))}catch{prompt(tr('Copy tag ID'),tagId)}}));
+ else actions.append(tagAction('register',tr('Register'),()=>registerOne(a)),tagAction('program',tr('Register & write'),()=>startWriting([a])));
+ if(!t||tagId){
+   const remove=tagAction('remove',tr('Delete'),()=>deleteTag(t,a,title),tr('Delete {title}',{title}));
+   remove.classList.add('deleteTag');
+   actions.append(remove);
+ }
  r.append(actions);l.append(r);
  }
- if(!filtered.length){l.replaceChildren();l.textContent='No matching tags'}
+ if(!filtered.length){l.replaceChildren();l.textContent=tr('No matching tags')}
 }
-$('libraryFilter').oninput=renderLibrary;$('libraryScope').onchange=renderLibrary;
-async function library(){try{libraryTags=await tags();renderLibrary()}catch(e){$('library').textContent=e.message||String(e)}}
-$('registerAll').onclick=async()=>{if(busy)return;busy=true;try{for(const [n,a] of Object.entries(slots))if(+n<count())await register(a);await library()}catch(e){status(e.message||String(e))}finally{busy=false}};
-$('manual').onclick=()=>{const f=$('file').files[0],title=$('title').value.trim(),artist=$('artist').value.trim();const kind=$('manualKind').value,date=$('manualDate').value,command=$('manualCommand').value.trim();if(!f||!title||(!artist&&kind==='album')||(!command&&kind==='episode'&&(!date||!artist)))return status('Enter title and artwork; albums need artist, episodes need show and date or custom command');const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,900/Math.max(i.width,i.height));c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);add({title,artist,kind,date:kind==='episode'?date:undefined,command,year:kind==='episode'?date.slice(0,4):undefined,art:c.toDataURL('image/jpeg',.85)})};i.src=r.result};r.readAsDataURL(f)};
-$('refresh').onclick=library;$('clear').onclick=()=>{if(writeActive||busy)return;if(confirm('Clear sheet? Registered tags are retained.')){slots={};selected=0;render();save()}};$('reset').onclick=()=>{config={...defaults};settings();render();save()};$('layout').value=layout;$('layout').onchange=()=>{layout=$('layout').value;render();save()};$('print').onclick=()=>{if([...$('paper').querySelectorAll('img')].some(i=>!i.complete||!i.naturalWidth))return alert('Wait for artwork to load');window.print()};$('test').onclick=()=>{document.body.classList.add('calibrate');window.print();document.body.classList.remove('calibrate')};let routingData=null;
-function routeRow(reader='',player=''){
- const r=el('div'),d=el('select'),p=el('select');r.className='entry';d.className='routeReader';p.className='routePlayer';
- const option=(select,value,label)=>{const o=el('option',label);o.value=value;select.append(o)};
- option(d,'',routingData.devices.length?'Select NFC reader':'No online NFC writers detected');for(const x of routingData.devices.sort((a,b)=>a.name.localeCompare(b.name)))option(d,x.id,x.name);
- option(p,'','No playback / programming only');for(const x of routingData.players.sort((a,b)=>a.name.localeCompare(b.name)))option(p,x.id,x.name+' ('+x.id+')');
- if(reader&&!routingData.devices.some(x=>x.id===reader))option(d,reader,'Unavailable reader: '+reader);
- if(player&&!routingData.players.some(x=>x.id===player))option(p,player,'Unavailable player: '+player);
- d.value=reader;p.value=player;r.append(d,p,button('Remove',()=>r.remove()));$('routingRows').append(r);
-}
-async function loadRouting(){try{routingData=await ws({type:'album_card_studio/routing'});$('routingRows').replaceChildren();for(const [d,p] of Object.entries(routingData.routes))routeRow(d,p);$('routingStatus').textContent=routingData.configured?'Reader routing active. Unmapped readers do not play.':'Legacy global destination: '+routingData.default_player+'. Save mappings to activate reader routing.'}catch(e){$('routingStatus').textContent=e.message||String(e)}}
-$('addRoute').onclick=()=>{if(routingData)routeRow()};
-$('saveRoutes').onclick=async()=>{if(!routingData)return;const routes={};for(const r of $('routingRows').children){const d=r.querySelector('.routeReader').value,p=r.querySelector('.routePlayer').value;if(!d||Object.hasOwn(routes,d)){$('routingStatus').textContent='Select a unique reader in every row.';return}routes[d]=p}if(!confirm('Save reader routing? Unmapped readers will no longer trigger Studio playback.'))return;try{await ws({type:'album_card_studio/routing',routes});await loadRouting()}catch(e){$('routingStatus').textContent=e.message||String(e)}};
-async function loadDiagnostics(){
- const box=$('diagnosticResults');box.textContent='Checking…';
+$('libraryFilter').oninput=renderLibrary;
+$('libraryScope').onchange=()=>{
+ const all=$('libraryScope').value==='all',filter=$('libraryFilter');
+ $('tagAutomationInfo').hidden=!all;
+ filter.placeholder=tr(all?'Filter tags or automations':'Filter name or tag ID');
+ if(all)loadTagAutomations();
+ renderLibrary();
+};
+let libraryRequest=0;
+async function library(){
+ const run=++libraryRequest;
  try{
- const d=await ws({type:'album_card_studio/diagnostics'});box.replaceChildren();
- const row=(title,detail)=>{const r=el('div');r.className='entry';r.append(el('strong',title),el('span',detail));box.append(r)};
- row('Automatic playback',d.automatic_playback?'Enabled':'Disabled');
- row('Default media player (legacy)',(d.player||'Not configured')+' · '+d.player_state);
- row('Playback action',d.play_service?'Available':'Missing');
- row('Command language',d.language||'Not configured');
- row('NFC writers',d.writers.length?d.writers.join(', '):'None found');
- row('Reader names',d.readers.join(', ')||'No matching names');
- row('Tag-triggered automations',d.automations.length?'Review possible conflicts below':'None detected (not a guarantee)');
- for(const a of d.automations)row(a.name||a.entity_id,a.entity_id+' · '+a.state);
- row('Inspection limitations',d.automation_inspection);
- }catch(e){box.textContent=e.message||String(e)}
+  const entries=await tags();
+  if(run===libraryRequest){libraryTags=entries;renderLibrary()}
+ }catch(e){if(run===libraryRequest)$('library').textContent=tr(e.message||String(e))}
+}
+async function deleteTag(tag,card,title){
+ const message=$('libraryStatus');
+ if(busy||writeActive||writerBlocked||pendingScan){
+  message.hidden=false;
+  message.textContent=tr('Finish or cancel the active NFC task before deleting a tag.');
+  return;
+ }
+ const dialog=$('tagDeleteDialog');
+ $('tagDeleteTitle').textContent=tr('Delete {title}',{title});
+ $('tagDeleteDescription').textContent=tr(tag
+  ?'Unregister to keep the card on the sheet, or delete it permanently to also remove it from the sheet. The physical NFC card can be rewritten.'
+  :'Permanently remove this unregistered card from the sheet?');
+ $('tagUnregister').hidden=!tag;
+ dialog.returnValue='';
+ dialog.showModal();
+ await new Promise(resolve=>dialog.addEventListener('close',resolve,{once:true}));
+ const choice=dialog.returnValue;
+ if(choice!=='unregister'&&choice!=='delete')return;
+ const tagId=tag&&id(tag);
+ busy=true;
+ message.hidden=false;
+ message.textContent=tr(choice==='unregister'?'Unregistering {title}…':'Deleting {title}…',{title});
+ try{
+  if(tagId){
+   await ws({type:'tag/delete',tag_id:tagId});
+   libraryRequest++;
+   libraryTags=libraryTags.filter(entry=>id(entry)!==tagId);
+  }
+  for(const [slot,album] of Object.entries(slots)){
+   const matches=tagId
+    ?album.tagId===tagId||(!album.tagId&&(card?.key?key(album)===card.key:name(album)===tag.name))
+    :album===card;
+   if(!matches)continue;
+   if(choice==='delete')delete slots[slot];
+   else{
+    delete album.tagId;
+    delete album.tag;
+    delete album.verifiedAt;
+   }
+  }
+  save();
+  render();
+  renderLibrary();
+  message.textContent=tr(choice==='unregister'?'Unregistered {title}.':'Deleted {title}.',{title});
+ }catch(error){
+  message.textContent=tr('Could not delete {title}. {error}',{title,error:tr(error.message||String(error))});
+ }finally{
+  busy=false;
+ }
+}
+$('registerAll').onclick=async()=>{if(busy)return;busy=true;try{for(const [n,a] of Object.entries(slots))if(+n<count())await register(a);await library()}catch(e){status(tr(e.message||String(e)))}finally{busy=false}};
+$('manual').onclick=()=>{const f=$('file').files[0],title=$('title').value.trim(),artist=$('artist').value.trim();const kind=$('manualKind').value,date=$('manualDate').value,command=$('manualCommand').value.trim();if(!f||!title||(!artist&&kind==='album')||(!command&&kind==='episode'&&(!date||!artist)))return status(tr('Enter title and artwork; albums need artist, episodes need show and date or custom command'));const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,900/Math.max(i.width,i.height));c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);add({title,artist,kind,date:kind==='episode'?date:undefined,command,year:kind==='episode'?date.slice(0,4):undefined,art:c.toDataURL('image/jpeg',.85)})};i.src=r.result};r.readAsDataURL(f)};
+function refreshLibrary(){
+ library();
+ if($('libraryScope').value==='all')loadTagAutomations();
+}
+$('refresh').onclick=refreshLibrary;
+$('clear').onclick=()=>{if(writeActive||busy)return;if(confirm(tr('Clear sheet? Registered tags are retained.'))){slots={};selected=0;render();save()}};$('reset').onclick=()=>{config={...defaults};settings();render();save()};$('layout').value=layout;$('layout').onchange=()=>{layout=$('layout').value;render();save()};$('print').onclick=()=>{if([...$('paper').querySelectorAll('img')].some(i=>!i.complete||!i.naturalWidth))return alert(tr('Wait for artwork to load'));window.print()};$('test').onclick=()=>{document.body.classList.add('calibrate');window.print();document.body.classList.remove('calibrate')};
+let routingData=null,routingSaving=false,routingRequest=0;
+const chooseDestination='__choose__';
+function routeOption(select,value,label){
+ const option=el('option',label);option.value=value;select.append(option);
+}
+function routeDestinations(select,players){
+ routeOption(select,'',tr('Programming only'));
+ const names=new Map();
+ for(const player of players)names.set(player.name,(names.get(player.name)||0)+1);
+ for(const player of players)routeOption(select,player.id,names.get(player.name)>1?player.name+' ('+player.id+')':player.name);
+}
+function renderRouting(){
+ const {routes,devices,players}=routingData;
+ const rows=$('routingRows'),reader=$('newRouteReader'),destination=$('newRoutePlayer');
+ rows.replaceChildren();reader.replaceChildren();destination.replaceChildren();
+ const available=devices.filter(device=>!Object.hasOwn(routes,device.id)).sort((a,b)=>collator.compare(a.name,b.name));
+ const destinations=[...players].sort((a,b)=>collator.compare(a.name,b.name));
+ routeOption(reader,'',tr('+ Choose reader'));
+ for(const device of available)routeOption(reader,device.id,device.name);
+ $('routingAddRow').hidden=!available.length;
+ $('routingAddUnavailable').hidden=Boolean(available.length);
+ $('routingAddUnavailable').firstElementChild.textContent=devices.length?tr('All detected readers are mapped.'):tr('No online NFC readers detected.');
+ routeOption(destination,chooseDestination,tr('Choose destination'));
+ routeDestinations(destination,destinations);destination.disabled=true;
+ for(const [readerId,playerId] of Object.entries(routes)){
+  const label=devices.find(device=>device.id===readerId)?.name||readerId;
+  const row=el('tr'),heading=el('th',label),playerCell=el('td'),actions=el('td'),select=el('select');
+  heading.scope='row';
+  select.setAttribute('aria-label',tr('Playback destination for {reader}',{reader:label}));
+  select.dataset.routeReader=readerId;
+  routeDestinations(select,destinations);
+  if(playerId&&!destinations.some(player=>player.id===playerId))routeOption(select,playerId,tr('Unavailable: {player}',{player:playerId}));
+  select.value=playerId;
+  select.onchange=()=>saveRouting({...routes,[readerId]:select.value},readerId);
+  const remove=button(tr('Remove'),()=>{
+   const next={...routes};delete next[readerId];saveRouting(next);
+  });
+  remove.setAttribute('aria-label',tr('Remove route for {reader}',{reader:label}));
+  playerCell.append(select);actions.append(remove);row.append(heading,playerCell,actions);rows.append(row);
+ }
+ if(!rows.children.length){
+  const row=el('tr'),cell=el('td',tr('No reader routes yet.'));
+  cell.colSpan=3;cell.className='routingEmpty';row.append(cell);rows.append(row);
+ }
+}
+async function loadRouting(){
+ if(routingSaving)return;
+ const run=++routingRequest;
+ $('routingEditor').disabled=true;$('routingRetry').hidden=true;
+ $('routingStatus').textContent=tr('Loading reader routes…');
+ try{
+  const data=await ws({type:'album_card_studio/routing'});
+  if(run!==routingRequest)return;
+  routingData=data;renderRouting();$('routingEditor').disabled=false;
+  $('routingStatus').textContent=data.configured?tr('Reader routing active. Unmapped readers do not play.'):
+   tr('Legacy global destination: {player}. Adding the first route switches to per-reader routing.',{player:data.default_player||tr('none')});
+ }catch(error){
+  if(run===routingRequest)$('routingStatus').textContent=tr('Could not load reader routes. {error}',{error:tr(error.message||String(error))});
+ }
+}
+async function saveRouting(routes,focusReader){
+ if(routingSaving||!routingData)return;
+ if(!routingData.configured&&!confirm(tr('Switch to per-reader routing? Unmapped readers will no longer trigger Studio playback.'))){
+  renderRouting();$('newRouteReader').focus();return;
+ }
+ routingSaving=true;
+ const editor=$('routingEditor'),message=$('routingStatus'),retry=$('routingRetry');
+ editor.disabled=true;retry.hidden=true;
+ message.textContent=tr('Saving reader routes…');
+ try{
+  routingData=await ws({type:'album_card_studio/routing',routes});
+  message.textContent=tr('Saved. Unmapped readers do not play.');
+ }catch(error){
+  message.textContent=tr('Could not save. Showing the last saved routes. {error}',{error:tr(error.message||String(error))});
+  retry.onclick=()=>saveRouting(routes,focusReader);
+  retry.hidden=false;
+ }finally{
+  routingSaving=false;renderRouting();editor.disabled=false;
+  if(document.querySelector('main').dataset.tab==='routing'){
+   const select=[...$('routingRows').querySelectorAll('select')].find(control=>control.dataset.routeReader===focusReader);
+   (retry.hidden?select||$('newRouteReader'):retry).focus();
+  }
+ }
+}
+$('newRouteReader').onchange=()=>{
+ $('newRoutePlayer').disabled=!$('newRouteReader').value;
+ $('newRoutePlayer').value=chooseDestination;
+};
+$('newRoutePlayer').onchange=()=>{
+ const reader=$('newRouteReader').value,player=$('newRoutePlayer').value;
+ if(reader&&player!==chooseDestination)saveRouting({...routingData.routes,[reader]:player},reader);
+};
+function renderDiagnostics(data,routing){
+ const playback=$('diagnosticPlayback');
+ playback.replaceChildren();
+ const check=(label,value,attention=false)=>{
+  const item=el('div'),detail=el('dd');detail.append(value);
+  item.append(el('dt',label),detail);item.toggleAttribute('data-attention',attention);playback.append(item);
+ };
+ check(tr('Automatic playback'),data.automatic_playback?tr('Enabled'):tr('Disabled'));
+ check(tr('Playback action'),data.play_service?tr('Available'):tr('Missing'),!data.play_service);
+ if(routing?.configured){
+  const active=Object.values(routing.routes).filter(Boolean).length,detail=el('div');
+  const link=button(tr('Playback Routing'),()=>showTab('routing'));
+  link.className='diagnosticRouteLink';
+  detail.append(el('span',tr(active===1?tr('{count} reader routed to playback'):tr('{count} readers routed to playback'),{count:active})),link);
+  if(data.player)detail.append(el('small',tr('Legacy default: {player}',{player:data.player})));
+  check(tr('Destination'),detail, data.automatic_playback&&!active);
+ }else{
+  const destination=data.player?data.player+' ('+tr(data.player_state)+')':tr('No default player configured');
+  check(routing?tr('Default destination'):tr('Default destination (routing status unavailable)'),destination,
+   data.automatic_playback&&(!data.player||['missing','unavailable'].includes(data.player_state)));
+ }
+ check(tr('Command language'),data.language==='de'?tr('German'):data.language==='en'?tr('English'):data.language||tr('Not configured'),!data.language);
+ const hardware=$('diagnosticHardwareDetails');
+ hardware.replaceChildren();
+ $('diagnosticHardwareSummary').textContent=tr('{readers} readers · {writers} writer actions',{readers:data.readers.length,writers:data.writers.length});
+ $('diagnosticHardware').toggleAttribute('data-attention',!data.writers.length);
+ for(const [title,items] of [[tr('Reader names'),data.readers],[tr('ESPHome writer actions'),data.writers]]){
+  const block=el('div'),list=el('ul');
+  for(const item of items)list.append(el('li',item));
+  block.append(el('h4',title),items.length?list:el('p',tr('None detected.')));
+  hardware.append(block);
+ }
+ const enabled=data.automations.filter(automation=>automation.state==='on').length;
+ $('diagnosticAutomationSummary').textContent=tr('{detected} detected · {enabled} enabled',{detected:data.automations.length,enabled});
+ $('diagnosticAutomations').toggleAttribute('data-attention',Boolean(enabled));
+ $('diagnosticAutomationNote').textContent=data.automations.length
+  ?tr('These automations may respond to the same tag scans. Review enabled entries for possible overlaps.')
+  :tr('No tag-triggered automations were detected.');
+ const rows=$('diagnosticAutomationRows');
+ rows.replaceChildren();
+ $('diagnosticAutomationTable').hidden=!data.automations.length;
+ const ordered=[...data.automations].sort((a,b)=>Number(b.state==='on')-Number(a.state==='on')||
+  collator.compare(a.name||a.entity_id,b.name||b.entity_id));
+ for(const automation of ordered){
+  const row=el('tr'),label=el('th',automation.name||automation.entity_id);
+  label.scope='row';
+  if(automation.name)label.append(el('small',automation.entity_id));
+  const state=automation.state==='on'?tr('Enabled'):automation.state==='off'?tr('Disabled'):tr(automation.state||'Unknown');
+  row.append(label,el('td',state));rows.append(row);
+ }
+ $('diagnosticLimitations').textContent=tr('Inspection limitations: {details}.',{details:tr(data.automation_inspection)});
+}
+async function loadDiagnostics(){
+ const refresh=$('refreshDiagnostics'),message=$('diagnosticStatus');
+ if(refresh.disabled)return;
+ refresh.disabled=true;message.hidden=false;message.textContent=tr('Checking…');
+ try{
+  const [data,routing]=await Promise.all([
+   ws({type:'album_card_studio/diagnostics'}),
+   ws({type:'album_card_studio/routing'}).catch(()=>null),
+  ]);
+  renderDiagnostics(data,routing);
+  const checked=$('diagnosticChecked'),now=new Date();
+  checked.dateTime=now.toISOString();checked.textContent=tr('Checked {time}',{time:now.toLocaleTimeString(studioLocale)});checked.hidden=false;
+  $('diagnosticResults').hidden=false;message.hidden=true;
+ }catch(error){
+  message.textContent=tr('Could not run checks. {error}',{error:tr(error.message||String(error))});
+ }finally{refresh.disabled=false}
 }
 let recentActivity=[];
 function renderActivity(){
  const box=$('activityResults'),filter=$('activityFilter').value;box.replaceChildren();
  for(const a of recentActivity.filter(a=>!filter||a.kind===filter)){
  const r=el('div');r.className='entry';const detail=el('div');
- detail.append(el('strong',a.message),el('br'),el('small',[a.name,a.tag_id,a.player,a.error].filter(Boolean).join(' · ')));
- r.append(el('small',new Date(a.time).toLocaleString()),detail);box.append(r);
+ detail.append(el('strong',tr(a.message)),el('br'),el('small',[a.name,a.tag_id,a.player,a.error].filter(Boolean).join(' · ')));
+ r.append(el('small',new Date(a.time).toLocaleString(studioLocale)),detail);box.append(r);
  }
- if(!box.children.length){const empty=el('div');empty.className='emptyState';empty.append(el('strong','No events yet'),el('p','Scan an NFC card to see activity here. This log refreshes every 10 seconds.'));box.append(empty)}
+ if(!box.children.length){const empty=el('div');empty.className='emptyState';empty.append(el('strong',tr('No events yet')),el('p',tr('Scan an NFC card to see activity here. This log refreshes every 10 seconds.')));box.append(empty)}
 }
-async function loadActivity(){try{recentActivity=await ws({type:'album_card_studio/activity'});renderActivity()}catch(e){$('activityResults').textContent=e.message||String(e)}}
+async function loadActivity(){try{recentActivity=await ws({type:'album_card_studio/activity'});renderActivity()}catch(e){$('activityResults').textContent=tr(e.message||String(e))}}
 $('refreshDiagnostics').onclick=loadDiagnostics;$('refreshActivity').onclick=loadActivity;$('activityFilter').onchange=renderActivity;
 setInterval(()=>{if(document.querySelector('main').dataset.tab==='activity')loadActivity()},10000);
 const pauseToken=crypto.randomUUID?.()||String(Date.now())+'-'+Math.random();
@@ -364,38 +977,54 @@ let pauseHeartbeat=null,pauseGeneration=0;
 async function beginPause(){
  const generation=++pauseGeneration;clearInterval(pauseHeartbeat);
  await ws({type:'album_card_studio/programming_pause',token:pauseToken,active:true,writer:$('writer').value});
- if(generation!==pauseGeneration){await ws({type:'album_card_studio/programming_pause',token:pauseToken,active:false});throw Error('Programming cancelled')}
- $('pauseInfo').textContent='Studio playback paused during programming.';
- pauseHeartbeat=setInterval(()=>ws({type:'album_card_studio/programming_pause',token:pauseToken,active:true,writer:$('writer').value}).catch(()=>{$('pauseInfo').textContent='Playback pause renewal failed; cancel programming and check connection.'}),30000);
+ if(generation!==pauseGeneration){await ws({type:'album_card_studio/programming_pause',token:pauseToken,active:false});throw Error(tr('Programming cancelled'))}
+ $('pauseInfo').textContent=tr('Studio playback paused during programming.');
+ pauseHeartbeat=setInterval(()=>ws({type:'album_card_studio/programming_pause',token:pauseToken,active:true,writer:$('writer').value}).catch(()=>{$('pauseInfo').textContent=tr('Playback pause renewal failed; cancel programming and check connection.')}),30000);
 }
 async function endPause(){
  ++pauseGeneration;clearInterval(pauseHeartbeat);pauseHeartbeat=null;
- try{await ws({type:'album_card_studio/programming_pause',token:pauseToken,active:false});$('pauseInfo').textContent='Studio playback restored.'}catch(e){$('pauseInfo').textContent='Playback pause expires automatically within two minutes.'}
+ try{await ws({type:'album_card_studio/programming_pause',token:pauseToken,active:false});$('pauseInfo').textContent=tr('Studio playback restored.')}catch(e){$('pauseInfo').textContent=tr('Playback pause expires automatically within two minutes.')}
 }
 function refreshWriterAlbums(){
- const s=$('writerAlbum'),previous=s.value;s.replaceChildren();const all=el('option','All albums on sheet');all.value='all';s.append(all);
+ const s=$('writerAlbum'),previous=s.value;s.replaceChildren();const all=el('option',tr('All albums on sheet'));all.value='all';s.append(all);
  for(const [n,a] of Object.entries(slots).filter(([n])=>+n<count()).sort((a,b)=>+a[0]-+b[0])){const o=el('option',(Number(n)+1)+'. '+a.title+' — '+a.artist);o.value=n;s.append(o)}
  if([...s.options].some(o=>o.value===previous))s.value=previous;
- $('writerSelectionInfo').textContent=(s.options.length-1)+' albums on sheet';
+ $('writerSelectionInfo').textContent=tr('{count} albums on sheet',{count:s.options.length-1});
 }
 function chosenAlbums(){const v=$('writerAlbum').value;return Object.entries(slots).filter(([n])=>+n<count()&&(v==='all'||n===v)).sort((a,b)=>+a[0]-+b[0]).map(([,a])=>a)}
 $('writerProgram').onclick=()=>startWriting(chosenAlbums());
-$('writerRegister').onclick=async()=>{if(busy||writeActive||writerBlocked){writeStatus('Finish the current task first.');return}const albums=chosenAlbums();if(!albums.length){writerPhase('error','No albums selected','Add albums in Cover Studio first.');return}busy=true;writerLock(true);let done=0;try{for(const a of albums){writerPhase('working','Registering '+(done+1)+' of '+albums.length,a.title);await register(a);done++}writerPhase('done','Registration complete',done+' tags registered. No physical cards written.');await library()}catch(e){writerPhase('error','Registration failed',done+' completed. '+(e.message||String(e)))}finally{busy=false;writerLock(false)}};
-$('writerLink').onclick=()=>{const a=chosenAlbums();if(a.length!==1){writeStatus('Select one album to link an existing card.');return}if(busy||writeActive||writerBlocked)return;armScan(a[0])};
+$('writerRegister').onclick=async()=>{if(busy||writeActive||writerBlocked){writeStatus(tr('Finish the current task first.'));return}const albums=chosenAlbums();if(!albums.length){writerPhase('error',tr('No albums selected'),tr('Add albums in Cover Studio first.'));return}busy=true;writerLock(true);let done=0;try{for(const a of albums){writerPhase('working',tr('Registering {done} of {total}',{done:done+1,total:albums.length}),a.title);await register(a);done++}writerPhase('done',tr('Registration complete'),tr('{count} tags registered. No physical cards written.',{count:done}));await library()}catch(e){writerPhase('error',tr('Registration failed'),tr('{count} completed. {error}',{count:done,error:tr(e.message||String(e))}))}finally{busy=false;writerLock(false)}};
+$('writerLink').onclick=()=>{const a=chosenAlbums();if(a.length!==1){writeStatus(tr('Select one album to link an existing card.'));return}if(busy||writeActive||writerBlocked)return;armScan(a[0])};
 function showTab(tab){
  if(!['tags','covers','writer','routing','diagnostics','activity'].includes(tab))return;
  const main=document.querySelector('main');if(main.dataset.tab!==tab)window.scrollTo(0,0);main.dataset.tab=tab;
- for(const [id,visible] of Object.entries({findPanel:tab==='covers',settingsPanel:tab==='covers',sheetPanel:tab==='covers',writerPanel:tab==='writer',tagsPanel:tab==='tags',routingPanel:tab==='routing',diagnosticsPanel:tab==='diagnostics',activityPanel:tab==='activity'}))$(id).hidden=!visible;
+ for(const [id,visible] of Object.entries({findPanel:tab==='covers',settingsPanel:tab==='covers',sheetPanel:tab==='covers',printPanel:tab==='covers',writerPanel:tab==='writer',writerProgressPanel:tab==='writer',tagsPanel:tab==='tags',routingPanel:tab==='routing',diagnosticsPanel:tab==='diagnostics',activityPanel:tab==='activity'}))$(id).hidden=!visible;
  document.querySelector('article').hidden=tab!=='covers';
- for(const b of document.querySelectorAll('nav.studio-tabs button'))b.setAttribute('aria-selected',String(b.dataset.tab===tab));
+ for(const b of document.querySelectorAll('nav.studio-tabs button[data-tab]'))b.setAttribute('aria-selected',String(b.dataset.tab===tab));
+ const secondary=$('studioSecondaryTabs').querySelector('[aria-selected="true"]');
+ $('studioMore').toggleAttribute('data-secondary-selected',Boolean(secondary));
+ $('studioMore').setAttribute('aria-label',secondary?tr('More, current view: {view}',{view:secondary.textContent.trim()}):tr('More'));
  if(tab==='covers')requestAnimationFrame(scale);
  if(tab==='writer')refreshWriterAlbums();
- if(tab==='tags')library();
+ if(tab==='tags')refreshLibrary();
  if(tab==='routing')loadRouting();
  if(tab==='diagnostics')loadDiagnostics();
  if(tab==='activity')loadActivity();
 }
-for(const b of document.querySelectorAll('nav.studio-tabs button'))b.onclick=()=>showTab(b.dataset.tab);
-$('continueWriter').onclick=()=>showTab('writer');$('newCards').onclick=()=>showTab('covers');
+const more=$('studioMore'),secondaryTabs=$('studioSecondaryTabs');
+function closeMore(restoreFocus=false){
+ if(more.getAttribute('aria-expanded')!=='true')return;
+ more.setAttribute('aria-expanded','false');
+ if(restoreFocus)more.focus();
+}
+more.onclick=()=>more.setAttribute('aria-expanded',String(more.getAttribute('aria-expanded')!=='true'));
+for(const b of document.querySelectorAll('nav.studio-tabs button[data-tab]'))b.onclick=()=>{
+ showTab(b.dataset.tab);
+ closeMore(secondaryTabs.contains(b));
+};
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMore(true)});
+document.addEventListener('click',event=>{if(!more.contains(event.target)&&!secondaryTabs.contains(event.target))closeMore()});
+matchMedia('(max-width:600px)').addEventListener('change',()=>closeMore());
+$('newCards').onclick=()=>showTab('covers');
 window.addEventListener('resize',scale);settings();render();showTab('tags');
 </script></html>

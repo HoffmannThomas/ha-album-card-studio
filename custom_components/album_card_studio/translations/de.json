@@ -28,5 +28,28 @@
         }
       }
     }
+  },
+  "selector": {
+    "catalogue_country": {
+      "options": {
+        "DE": "Deutschland",
+        "AT": "Österreich",
+        "CH": "Schweiz",
+        "GB": "Vereinigtes Königreich",
+        "US": "Vereinigte Staaten",
+        "FR": "Frankreich",
+        "NL": "Niederlande",
+        "IT": "Italien",
+        "ES": "Spanien",
+        "CA": "Kanada",
+        "AU": "Australien"
+      }
+    },
+    "command_language": {
+      "options": {
+        "de": "Deutsch",
+        "en": "Englisch"
+      }
+    }
   }
 }

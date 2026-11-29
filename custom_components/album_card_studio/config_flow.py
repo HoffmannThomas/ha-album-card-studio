@@ -9,8 +9,15 @@ DOMAIN = "album_card_studio"
 def schema(values):
     return vol.Schema({
         vol.Required("player", default=values.get("player", "media_player.ava")): selector.EntitySelector(selector.EntitySelectorConfig(domain="media_player")),
-        vol.Required("country", default=values.get("country", "DE")): selector.SelectSelector(selector.SelectSelectorConfig(options=["DE", "AT", "CH", "GB", "US", "FR", "NL", "IT", "ES", "CA", "AU"])),
-        vol.Required("language", default=values.get("language", "de")): selector.SelectSelector(selector.SelectSelectorConfig(options=["de", "en"])),
+        vol.Required("country", default=values.get("country", "DE")): selector.SelectSelector(
+            selector.SelectSelectorConfig(
+                options=["DE", "AT", "CH", "GB", "US", "FR", "NL", "IT", "ES", "CA", "AU"],
+                translation_key="catalogue_country",
+            )
+        ),
+        vol.Required("language", default=values.get("language", "de")): selector.SelectSelector(
+            selector.SelectSelectorConfig(options=["de", "en"], translation_key="command_language")
+        ),
         vol.Required("automatic_playback", default=values.get("automatic_playback", True)): bool,
     })
 

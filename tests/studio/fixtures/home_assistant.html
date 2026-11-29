@@ -1,0 +1,86 @@
+<iframe title="Album Card Studio" style="border:0;width:100%;height:100vh"></iframe>
+<style>body { margin: 0 }</style>
+<script>
+const frame = document.querySelector('iframe');
+frame.studioLanguage = () => new URLSearchParams(location.search).get('lang') || 'en';
+const art = '/icon.svg';
+const albums = ['Zebra Album', 'Alpha Album'].map((collectionName, index) =>
+    ({collectionName, collectionId: index + 1, artistName: 'Test Artist', artworkUrl100: art}));
+const podcast = {collectionId: 14, trackId: 14, collectionName: 'Test Podcast',
+    artistName: 'Test Host', artworkUrl100: art};
+const episodes = [['The middle', '2026-02-02'], ['The beginning', '2026-02-01'],
+    ['The ending', '2026-02-03']].map(([trackName, releaseDate], index) =>
+    ({trackId: index + 20, trackName, releaseDate, collectionId: 14, kind: 'podcast-episode'}));
+const scanned = {id: 'scanned', name: 'Album: Scanned album', last_scanned: '2026-01-01T00:00:00Z'};
+const verified = {...scanned, id: 'verified', name: 'Album: Verified album',
+    description: 'AlbumCardStudio:' + JSON.stringify({title: 'Verified album', art, verifiedAt: scanned.last_scanned})};
+const responses = {
+    'tag/list': [scanned, verified, {id: 'legacy-tag'}],
+    'album_card_studio/runtime': {runtime_ms: 60000},
+    'album_card_studio/routing': {
+        devices: [{id: 'reader_a', name: 'Living room reader'}, {id: 'reader_b', name: 'Desk reader'}],
+        players: [{id: 'media_player.living_room', name: 'Living room'}, {id: 'media_player.kitchen', name: 'Kitchen'}],
+        routes: {reader_a: 'media_player.living_room'}, configured: true,
+    },
+    'album_card_studio/diagnostics': {
+        automatic_playback: true, play_service: true, language: 'en',
+        player: 'media_player.living_room', player_state: 'idle',
+        writers: ['living_room_write_tag_id', 'desk_write_tag_id'],
+        readers: ['Living room reader', 'Desk reader'],
+        tag_references_available: true,
+        automations: Array.from({length: 12}, (_, index) => ({
+            name: 'Test automation ' + (index + 1), entity_id: 'automation.test_' + (index + 1),
+            state: index % 3 === 0 ? 'on' : 'off',
+            tag_ids: index < 2 ? ['legacy-tag'] : [],
+            enabled_tag_ids: index < 2 ? ['legacy-tag'] : [],
+            any_tag: index === 2,
+            any_tag_enabled: index === 2,
+        })),
+        automation_inspection: 'indirect triggers and inaccessible configuration may be missed',
+    },
+    'album_card_studio/activity': [],
+    'config/device_registry/list': [],
+    'config/entity_registry/list': [],
+    'config_entries/get': [],
+};
+let failFirstRouteSave = true;
+frame.studioCall = async ({type, query, kind, show_id, tag_id, name, description, routes}) => {
+    if (type === 'album_card_studio/search') {
+        if (kind === 'podcast') return [podcast];
+        return query === 'single' ? albums.slice(0, 1) : albums;
+    }
+    if (type === 'album_card_studio/podcast_episodes' && show_id === 14) return episodes;
+    if (type === 'tag/create') {
+        responses['tag/list'].push({id: tag_id, name, description});
+        return;
+    }
+    if (type === 'tag/update') {
+        Object.assign(responses['tag/list'].find(tag => tag.id === tag_id), {name, description});
+        return;
+    }
+    if (type === 'tag/delete') {
+        if (tag_id === 'scanned') throw new Error('Test deletion failed');
+        responses['tag/list'] = responses['tag/list'].filter(tag => tag.id !== tag_id);
+        return;
+    }
+    if (type === 'album_card_studio/programming_pause') return;
+    if (type === 'album_card_studio/routing' && routes) {
+        if (failFirstRouteSave && routes.reader_a === 'media_player.kitchen') {
+            failFirstRouteSave = false;
+            throw new Error('Test save failed');
+        }
+        responses[type].routes = routes;
+    }
+    if (Object.hasOwn(responses, type)) return responses[type];
+    throw new Error('Unexpected Studio request: ' + type);
+};
+frame.studioServices = () => ({test_reader_write_tag_id: {}});
+let onScan;
+frame.studioSubscribe = async callback => {
+    onScan = callback;
+    return () => { onScan = undefined; };
+};
+frame.studioAction = async (domain, service, {tag_id}) => { frame.testExpectedTag = tag_id; };
+frame.testScan = matches => onScan({data: {tag_id: matches ? frame.testExpectedTag : 'different'}});
+frame.src = '/studio.html';
+</script>

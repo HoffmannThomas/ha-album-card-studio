@@ -17,7 +17,7 @@ Open Album Studio in the administrator sidebar. Search albums, register tags and
 Default sheet: 80 x 50 mm, gaps 15/5 mm, left 18 mm, top 15 mm, 2 columns, 5 rows. Registered library is stored in HA tags; sheet is browser-local. Artwork is retrieved from Apple; print only artwork you have permission to use.
 
 ## Limitations
-Experimental, no live HA or HACS validation yet. Studio panel remains English; setup is translated into German and English. No direct iPhone NFC writing or permanent artwork cache. Playback uses Apple Music and Alexa custom media commands. Back up configuration before testing.
+The integration is experimental. The Studio and integration setup support English and German. The Studio follows the Home Assistant interface language and falls back to English for other languages. The command language in integration settings controls Alexa playback separately. No direct iPhone NFC writing or permanent artwork cache. Playback uses Apple Music and Alexa custom media commands. Back up configuration before testing.
 
 Search results can be sorted by relevance, natural title order (2 before 10), artist or release year. The search uses the Apple music album catalogue, not a dedicated audiobook catalogue; up to 200 matches are requested.
 

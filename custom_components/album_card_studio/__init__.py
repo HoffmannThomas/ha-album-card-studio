@@ -37,6 +37,42 @@ async def search(hass, connection, msg):
     except Exception:
         connection.send_error(msg["id"], "search_failed", "Apple catalogue unavailable")
 
+@websocket_api.websocket_command({
+    vol.Required("type"): "album_card_studio/podcast_episodes",
+    vol.Required("show_id"): vol.All(int, vol.Range(min=1)),
+})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def podcast_episodes(hass, connection, msg):
+    entry = hass.data[DOMAIN].get("entry")
+    if entry is None:
+        connection.send_error(msg["id"], "not_loaded", "Configure Album Card Studio first")
+        return
+    settings = {**entry.data, **entry.options}
+    show_id = msg["show_id"]
+    try:
+        async with async_get_clientsession(hass).get(
+            "https://itunes.apple.com/lookup",
+            params={
+                "id": show_id,
+                "country": settings["country"],
+                "media": "podcast",
+                "entity": "podcastEpisode",
+                "limit": 200,
+            },
+            timeout=ClientTimeout(total=20),
+        ) as response:
+            response.raise_for_status()
+            data = await response.json(content_type=None)
+        episodes = [
+            item for item in data.get("results", [])
+            if item.get("kind") == "podcast-episode" and item.get("collectionId") == show_id
+        ]
+        connection.send_result(msg["id"], episodes)
+    except Exception:
+        connection.send_error(msg["id"], "episodes_failed", "Apple Podcasts episodes unavailable")
+
+
 @websocket_api.websocket_command({vol.Required("type"): "album_card_studio/runtime", vol.Required("apple_id"): vol.All(int, vol.Range(min=1))})
 @websocket_api.require_admin
 @websocket_api.async_response
@@ -72,6 +108,70 @@ def activity(hass, connection, msg):
     connection.send_result(msg["id"], list(hass.data[DOMAIN]["activity"]))
 
 
+def automation_triggers(value):
+    """Yield individual triggers, including merged trigger lists."""
+    if isinstance(value, list):
+        for item in value:
+            yield from automation_triggers(item)
+    elif isinstance(value, dict):
+        if "triggers" in value:
+            yield from automation_triggers(value["triggers"])
+        else:
+            yield value
+
+
+def tag_automation_references(hass):
+    """Find tag references in the automation configuration exposed by Home Assistant."""
+    candidates = []
+    component = hass.data.get("automation")
+    for entity in getattr(component, "entities", []):
+        config = getattr(entity, "raw_config", None)
+        if not isinstance(config, dict):
+            continue
+        tag_ids, enabled_tag_ids = set(), set()
+        any_tag = any_tag_enabled = detected = False
+        for trigger in automation_triggers(config.get("triggers", config.get("trigger", []))):
+            platform = trigger.get("trigger", trigger.get("platform"))
+            event_type = trigger.get("event_type")
+            enabled = trigger.get("enabled") is not False
+            ids = []
+            if platform == "tag":
+                detected = True
+                tags = trigger.get("tag_id")
+                ids = tags if isinstance(tags, list) else [tags]
+            elif event_type == "tag_scanned" or (
+                isinstance(event_type, list) and "tag_scanned" in event_type
+            ):
+                detected = True
+                event_data = trigger.get("event_data", {})
+                if isinstance(event_data, dict):
+                    if "tag_id" in event_data:
+                        ids = [event_data["tag_id"]]
+                    else:
+                        any_tag = True
+                        any_tag_enabled = any_tag_enabled or enabled
+            explicit = {
+                tag_id for tag_id in ids
+                if isinstance(tag_id, str) and tag_id
+                and not any(marker in tag_id for marker in ("{{", "{%", "{#"))
+            }
+            tag_ids.update(explicit)
+            if enabled:
+                enabled_tag_ids.update(explicit)
+        if detected:
+            state = hass.states.get(entity.entity_id)
+            candidates.append({
+                "entity_id": entity.entity_id,
+                "name": entity.name,
+                "state": state.state if state else "unknown",
+                "tag_ids": sorted(tag_ids),
+                "enabled_tag_ids": sorted(enabled_tag_ids),
+                "any_tag": any_tag,
+                "any_tag_enabled": any_tag_enabled,
+            })
+    return candidates
+
+
 @websocket_api.websocket_command({vol.Required("type"): "album_card_studio/diagnostics"})
 @websocket_api.require_admin
 @callback
@@ -88,22 +188,7 @@ def diagnostics(hass, connection, msg):
         if node + "_write_tag_id" in writers:
             for device in dr.async_entries_for_config_entry(devices, config_entry.entry_id):
                 readers.append(device.name_by_user or device.name or config_entry.title)
-    candidates = []
-    # Inspect loaded automation configuration where exposed by the automation entity.
-    component = hass.data.get("automation")
-    for entity in getattr(component, "entities", []):
-        config = getattr(entity, "raw_config", None)
-        if not isinstance(config, dict):
-            continue
-        triggers = config.get("triggers", config.get("trigger", []))
-        if isinstance(triggers, dict):
-            triggers = [triggers]
-        if not isinstance(triggers, list):
-            continue
-        if any(isinstance(t, dict) and (t.get("trigger", t.get("platform")) == "tag" or t.get("event_type") == "tag_scanned") for t in triggers):
-            s = hass.states.get(entity.entity_id)
-            candidates.append({"entity_id": entity.entity_id, "name": entity.name, "state": s.state if s else "unknown"})
-    connection.send_result(msg["id"], {"automatic_playback": settings.get("automatic_playback", True) if entry else False, "player": player, "player_state": state.state if state else "missing", "language": settings.get("language"), "play_service": hass.services.has_service("media_player", "play_media"), "writers": writers, "readers": readers, "automations": candidates, "automation_inspection": "best effort; indirect triggers and inaccessible configuration may be missed"})
+    connection.send_result(msg["id"], {"automatic_playback": settings.get("automatic_playback", True) if entry else False, "player": player, "player_state": state.state if state else "missing", "language": settings.get("language"), "play_service": hass.services.has_service("media_player", "play_media"), "writers": writers, "readers": readers, "automations": tag_automation_references(hass), "tag_references_available": True, "automation_inspection": "best effort; indirect triggers and inaccessible configuration may be missed"})
 
 
 @websocket_api.websocket_command({vol.Required("type"): "album_card_studio/programming_pause", vol.Required("token"): vol.All(str, vol.Length(min=1, max=100)), vol.Required("active"): bool, vol.Optional("reader"): str, vol.Optional("writer"): str})
@@ -155,9 +240,14 @@ def routing(hass, connection, msg):
     players = [{"id": s.entity_id, "name": s.name} for s in hass.states.async_all("media_player")]
     if "routes" in msg:
         routes = msg["routes"]
-        known = {d["id"] for d in devices} | set(({**entry.data, **entry.options}).get("reader_routes", {}))
+        previous = ({**entry.data, **entry.options}).get("reader_routes", {})
+        known = {d["id"] for d in devices} | set(previous)
         targets = {p["id"] for p in players}
-        if any(d not in known or (p and p not in targets) for d, p in routes.items()):
+        if any(
+            reader not in known
+            or (player and player not in targets and previous.get(reader) != player)
+            for reader, player in routes.items()
+        ):
             connection.send_error(msg["id"], "invalid_route", "Unknown reader or media player")
             return
         hass.config_entries.async_update_entry(entry, options={**entry.options, "reader_routes": routes})
@@ -170,6 +260,7 @@ async def async_setup(hass, config):
     hass.data[DOMAIN].setdefault("activity", deque(maxlen=200))
     await hass.http.async_register_static_paths([StaticPathConfig("/album_card_studio_static", str(Path(__file__).parent / "www"), False)])
     websocket_api.async_register_command(hass, search)
+    websocket_api.async_register_command(hass, podcast_episodes)
     websocket_api.async_register_command(hass, runtime)
     websocket_api.async_register_command(hass, activity)
     websocket_api.async_register_command(hass, diagnostics)
@@ -208,6 +299,11 @@ async def async_setup_entry(hass, entry):
             command = f"Spiele die Playlist {title} auf Apple Music" if de else f"Play the playlist {title} on Apple Music"
         elif prefix == "Podcast":
             command = f"Spiele den Podcast {title} auf Apple Podcasts" if de else f"Play the podcast {title} on Apple Podcasts"
+        elif prefix == "Latest podcast":
+            command = (
+                f"Spiele die neueste Folge von {title} auf Apple Podcasts"
+                if de else f"Play the latest episode of {title} on Apple Podcasts"
+            )
         elif prefix == "Episode":
             show, separator, date = title.rpartition(" | ")
             if not separator:

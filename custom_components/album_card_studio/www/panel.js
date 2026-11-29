@@ -25,6 +25,7 @@ class AlbumCardStudioPanel extends HTMLElement {
    return this._hass.connection.subscribeEvents(callback, 'tag_scanned');
   };
   frame.studioServices = () => this._hass?.services?.esphome || {};
+  frame.studioLanguage = () => this._hass?.locale?.language || this._hass?.language;
   frame.studioAction = (domain, service, data) => {
    if(!this._hass?.user?.is_admin) return Promise.reject(new Error('Administrator access required'));
    return this._hass.callService(domain, service, data);
