@@ -6,6 +6,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-02
+
+### Added
+
+- Paste an Apple Music album link into Cover Studio to find the exact edition in the configured catalogue.
+- Browse related albums from a known release. Sort by shared credits or release year and filter by title or credit.
+
+### Changed
+
+- Prioritize matching artist credits in album search relevance.
+- Use the exact Apple Music album page as a fallback for runtimes when the iTunes lookup omits track durations.
+
 ## [0.9.0] - 2026-11-29
 
 ### Added

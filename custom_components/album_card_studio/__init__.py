@@ -1,5 +1,7 @@
 """Album Card Studio."""
 from pathlib import Path
+import json
+import re
 import voluptuous as vol
 from aiohttp import ClientTimeout
 from homeassistant.components import panel_custom, websocket_api
@@ -17,9 +19,63 @@ from homeassistant.helpers import entity_registry as er
 _LOGGER = logging.getLogger(__name__)
 
 DOMAIN = "album_card_studio"
+APPLE_MUSIC_ALBUM_LINK = re.compile(
+    r"https://music\.apple\.com/[a-z]{2}/album/(?:[^/?#\s]+/)?"
+    r"(?P<id>[1-9][0-9]{0,17})/?(?:[?#][^\s]*)?\Z",
+    re.IGNORECASE | re.ASCII,
+)
+JSON_LD_SCRIPT = re.compile(
+    r"""<script\b[^>]*\s+type=["']application/ld\+json["'][^>]*>(.*?)</script\s*>""",
+    re.IGNORECASE | re.DOTALL,
+)
+TRACK_DURATION = re.compile(r"PT(?:(\d{1,3})H)?(?:(\d{1,3})M)?(?:(\d{1,3})S)?", re.ASCII)
 
 
-@websocket_api.websocket_command({vol.Required("type"): "album_card_studio/search", vol.Required("query"): vol.All(str, vol.Length(min=1, max=200)), vol.Optional("kind", default="album"): vol.In(["album", "podcast", "episode"])})
+def apple_music_page_runtime(html, album_id, track_count):
+    """Sum the published track durations for the requested album."""
+    for script in JSON_LD_SCRIPT.finditer(html):
+        try:
+            album = json.loads(script[1])
+        except ValueError:
+            continue
+        if not isinstance(album, dict) or album.get("@type") != "MusicAlbum":
+            continue
+        url = album.get("url")
+        link = APPLE_MUSIC_ALBUM_LINK.fullmatch(url) if isinstance(url, str) else None
+        if not link or int(link["id"]) != album_id:
+            continue
+        tracks = album.get("tracks")
+        if not isinstance(tracks, list) or len(tracks) != track_count:
+            continue
+        duration_ms = 0
+        track_urls = set()
+        for track in tracks:
+            if not isinstance(track, dict) or track.get("@type") != "MusicRecording":
+                break
+            track_url = track.get("url")
+            duration = track.get("duration")
+            match = TRACK_DURATION.fullmatch(duration) if isinstance(duration, str) else None
+            if not isinstance(track_url, str) or not track_url or track_url in track_urls or not match:
+                break
+            hours, minutes, seconds = (int(value or 0) for value in match.groups())
+            total_seconds = hours * 3600 + minutes * 60 + seconds
+            if not total_seconds:
+                break
+            duration_ms += total_seconds * 1000
+            track_urls.add(track_url)
+        else:
+            return duration_ms
+    return None
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "album_card_studio/search",
+    vol.Required("query"): vol.All(str, vol.Any(
+        vol.Length(min=1, max=200),
+        vol.All(vol.Length(max=2048), vol.Match(APPLE_MUSIC_ALBUM_LINK)),
+    )),
+    vol.Optional("kind", default="album"): vol.In(["album", "podcast", "episode"]),
+})
 @websocket_api.require_admin
 @websocket_api.async_response
 async def search(hass, connection, msg):
@@ -29,13 +85,77 @@ async def search(hass, connection, msg):
         return
     settings = {**entry.data, **entry.options}
     kind = msg["kind"]
+    query = msg["query"].strip()
+    album_link = APPLE_MUSIC_ALBUM_LINK.fullmatch(query) if kind == "album" else None
+    params = {"country": settings["country"]}
+    if album_link:
+        endpoint = "lookup"
+        album_id = int(album_link["id"])
+        params["id"] = album_id
+    else:
+        endpoint = "search"
+        params.update(
+            term=query,
+            media="music" if kind == "album" else "podcast",
+            entity={"album": "album", "podcast": "podcast", "episode": "podcastEpisode"}[kind],
+            limit=200,
+        )
     try:
-        async with async_get_clientsession(hass).get("https://itunes.apple.com/search", params={"term": msg["query"], "country": settings["country"], "media": "music" if kind == "album" else "podcast", "entity": {"album": "album", "podcast": "podcast", "episode": "podcastEpisode"}[kind], "limit": 200}, timeout=ClientTimeout(total=20)) as response:
+        async with async_get_clientsession(hass).get(
+            f"https://itunes.apple.com/{endpoint}",
+            params=params,
+            timeout=ClientTimeout(total=20),
+        ) as response:
             response.raise_for_status()
             data = await response.json(content_type=None)
-        connection.send_result(msg["id"], data.get("results", []))
+        results = data.get("results", [])
+        if album_link:
+            results = [
+                item for item in results
+                if item.get("wrapperType") == "collection"
+                and item.get("collectionId") == album_id
+                and item.get("collectionType") == "Album"
+            ]
+            if not results:
+                connection.send_error(msg["id"], "album_not_found", "Album unavailable in the configured catalogue")
+                return
+        connection.send_result(msg["id"], results)
     except Exception:
         connection.send_error(msg["id"], "search_failed", "Apple catalogue unavailable")
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "album_card_studio/artist_albums",
+    vol.Required("artist_id"): vol.All(int, vol.Range(min=1)),
+})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def artist_albums(hass, connection, msg):
+    entry = hass.data[DOMAIN].get("entry")
+    if entry is None:
+        connection.send_error(msg["id"], "not_loaded", "Configure Album Card Studio first")
+        return
+    settings = {**entry.data, **entry.options}
+    try:
+        async with async_get_clientsession(hass).get(
+            "https://itunes.apple.com/lookup",
+            params={
+                "id": msg["artist_id"],
+                "country": settings["country"],
+                "entity": "album",
+                "limit": 200,
+            },
+            timeout=ClientTimeout(total=20),
+        ) as response:
+            response.raise_for_status()
+            data = await response.json(content_type=None)
+        albums = [
+            item for item in data.get("results", [])
+            if item.get("wrapperType") == "collection" and item.get("collectionType") == "Album"
+        ]
+        connection.send_result(msg["id"], albums)
+    except Exception:
+        connection.send_error(msg["id"], "search_failed", "Apple catalogue unavailable")
+
 
 @websocket_api.websocket_command({
     vol.Required("type"): "album_card_studio/podcast_episodes",
@@ -92,7 +212,18 @@ async def runtime(hass, connection, msg):
         tracks = {r["trackId"]: r.get("trackTimeMillis") for r in results if r.get("wrapperType") == "track" and r.get("collectionId") == apple_id and r.get("trackId")}
         expected = album.get("trackCount")
         complete = isinstance(expected, int) and expected > 0 and len(tracks) == expected and all(isinstance(t, int) and t > 0 for t in tracks.values())
-        connection.send_result(msg["id"], {"runtime_ms": sum(tracks.values()) if complete else None})
+        duration = sum(tracks.values()) if complete else None
+        if duration is None and type(expected) is int and expected > 0:
+            try:
+                async with async_get_clientsession(hass).get(
+                    f"https://music.apple.com/{settings['country'].lower()}/album/{apple_id}",
+                    timeout=ClientTimeout(total=10),
+                ) as response:
+                    response.raise_for_status()
+                    duration = apple_music_page_runtime(await response.text(), apple_id, expected)
+            except Exception:
+                _LOGGER.debug("Apple Music page duration unavailable for album %s", apple_id, exc_info=True)
+        connection.send_result(msg["id"], {"runtime_ms": duration})
     except Exception:
         connection.send_error(msg["id"], "runtime_failed", "Album duration unavailable")
 
@@ -260,6 +391,7 @@ async def async_setup(hass, config):
     hass.data[DOMAIN].setdefault("activity", deque(maxlen=200))
     await hass.http.async_register_static_paths([StaticPathConfig("/album_card_studio_static", str(Path(__file__).parent / "www"), False)])
     websocket_api.async_register_command(hass, search)
+    websocket_api.async_register_command(hass, artist_albums)
     websocket_api.async_register_command(hass, podcast_episodes)
     websocket_api.async_register_command(hass, runtime)
     websocket_api.async_register_command(hass, activity)
@@ -271,7 +403,7 @@ async def async_setup(hass, config):
 async def async_setup_entry(hass, entry):
     state = hass.data[DOMAIN]
     state["entry"] = entry
-    await panel_custom.async_register_panel(hass, frontend_url_path="album-card-studio", webcomponent_name="album-card-studio-panel", sidebar_title="Album Studio", sidebar_icon="mdi:contactless-payment-circle-outline", module_url="/album_card_studio_static/panel.js?v=0.9.0", require_admin=True)
+    await panel_custom.async_register_panel(hass, frontend_url_path="album-card-studio", webcomponent_name="album-card-studio-panel", sidebar_title="Album Studio", sidebar_icon="mdi:contactless-payment-circle-outline", module_url="/album_card_studio_static/panel.js?v=0.10.0", require_admin=True)
 
     async def scanned(event):
         settings = {**entry.data, **entry.options}

@@ -44,11 +44,20 @@ const responses = {
     'config_entries/get': [],
 };
 let failFirstRouteSave = true;
-frame.studioCall = async ({type, query, kind, show_id, tag_id, name, description, routes}) => {
+frame.studioCall = async ({type, query, kind, show_id, artist_id, tag_id, name, description, routes}) => {
     if (type === 'album_card_studio/search') {
         if (kind === 'podcast') return [podcast];
+        if (query === 'Sven Nordqvist') return [
+            {...albums[0], collectionName: 'TV adaptation', artistName: 'Pettersson und Findus'},
+            {...albums[1], collectionName: 'Original audio', artistName: 'Sven Nordqvist & Fred Maire', artistId: 13741508},
+        ];
         return query === 'single' ? albums.slice(0, 1) : albums;
     }
+    if (type === 'album_card_studio/artist_albums' && artist_id === 13741508) return [
+        {...albums[1], collectionName: 'Original audio', artistName: 'Sven Nordqvist & Fred Maire'},
+        {...albums[0], collectionName: 'Other recording', artistName: 'Sven Nordqvist'},
+        {collectionId: 3, collectionName: 'Pettersson zeltet', artistName: 'Sven Nordqvist & Fred Maire', artworkUrl100: art},
+    ];
     if (type === 'album_card_studio/podcast_episodes' && show_id === 14) return episodes;
     if (type === 'tag/create') {
         responses['tag/list'].push({id: tag_id, name, description});

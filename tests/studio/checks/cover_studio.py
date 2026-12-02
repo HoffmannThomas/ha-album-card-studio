@@ -24,10 +24,25 @@ def check_cover_workflow(studio, width):
     else:
         expect(grid).to_be_hidden()
 
+    studio.locator("#query").fill("Sven Nordqvist")
+    studio.get_by_role("button", name="Search", exact=True).click()
+    results = studio.locator("#results .entry")
+    expect(results).to_have_count(2)
+    expect(results.first).to_contain_text("Original audio")
+    expect(results.last).to_contain_text("TV adaptation")
+    results.first.get_by_role("button", name="Browse related albums").click()
+    expect(results).to_have_count(2)
+    expect(results.first).to_contain_text("Pettersson zeltet")
+    expect(results.last).to_contain_text("Other recording")
+    studio.locator("#relatedAlbumFilter").fill("Fred Maire")
+    expect(results).to_have_count(1)
+    expect(results.first.get_by_role("button", name="Add")).to_be_enabled()
+
     for query, result_count in (("single", 1), ("multiple", 2)):
         studio.locator("#query").fill(query)
         studio.get_by_role("button", name="Search", exact=True).click()
         expect(studio.locator("#results .entry")).to_have_count(result_count)
+        expect(studio.locator("#relatedAlbumFilter")).to_be_hidden()
         if result_count == 1:
             expect(sort).to_be_hidden()
         else:
