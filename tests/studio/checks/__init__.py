@@ -8,7 +8,7 @@ from checks.routing import check_routing_edits
 
 
 def check_simulated_workflows(page, studio, width, capture=None):
-    check_tag_statuses(studio)
+    check_tag_statuses(page, studio)
     check_mobile_navigation(studio, width)
 
     # Follow the same sheet from creation through writing and tag deletion.

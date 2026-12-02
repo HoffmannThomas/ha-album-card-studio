@@ -8,6 +8,7 @@ from homeassistant.components import panel_custom, websocket_api
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.components import frontend
+from homeassistant.components import tag as ha_tag
 from homeassistant.core import callback
 import logging
 from time import monotonic
@@ -19,6 +20,7 @@ from homeassistant.helpers import entity_registry as er
 _LOGGER = logging.getLogger(__name__)
 
 DOMAIN = "album_card_studio"
+TAG_METADATA_PREFIX = "AlbumCardStudio:"
 APPLE_MUSIC_ALBUM_LINK = re.compile(
     r"https://music\.apple\.com/[a-z]{2}/album/(?:[^/?#\s]+/)?"
     r"(?P<id>[1-9][0-9]{0,17})/?(?:[?#][^\s]*)?\Z",
@@ -29,6 +31,31 @@ JSON_LD_SCRIPT = re.compile(
     re.IGNORECASE | re.DOTALL,
 )
 TRACK_DURATION = re.compile(r"PT(?:(\d{1,3})H)?(?:(\d{1,3})M)?(?:(\d{1,3})S)?", re.ASCII)
+
+
+def album_playback_override(hass, tag_id, de):
+    collection = hass.data.get(getattr(ha_tag, "TAG_DATA", "tag"))
+    tags = getattr(collection, "data", {})
+    description = tags.get(tag_id, {}).get("description")
+    if not isinstance(description, str) or not description.startswith(TAG_METADATA_PREFIX):
+        return None
+    try:
+        metadata = json.loads(description[len(TAG_METADATA_PREFIX):])
+    except ValueError:
+        return None
+    if not isinstance(metadata, dict):
+        return None
+    command = metadata.get("playbackCommand")
+    if isinstance(command, str) and command.strip():
+        return command.strip()
+    title = metadata.get("playbackAlbum")
+    artist = metadata.get("playbackArtist")
+    if not isinstance(title, str) or not title.strip() or not isinstance(artist, str):
+        return None
+    credit = f" {'von' if de else 'by'} {artist.strip()}" if artist.strip() else ""
+    if de:
+        return f"Spiele das Album {title.strip()}{credit} auf Apple Music"
+    return f"Play the album {title.strip()}{credit} on Apple Music"
 
 
 def apple_music_page_runtime(html, album_id, track_count):
@@ -426,7 +453,9 @@ async def async_setup_entry(hass, entry):
             return
         de = settings["language"] == "de"
         if prefix == "Album":
-            command = f"Spiele das Album {title} auf Apple Music" if de else f"Play the album {title} on Apple Music"
+            command = album_playback_override(hass, event.data.get("tag_id"), de)
+            if command is None:
+                command = f"Spiele das Album {title} auf Apple Music" if de else f"Play the album {title} on Apple Music"
         elif prefix == "Playlist":
             command = f"Spiele die Playlist {title} auf Apple Music" if de else f"Play the playlist {title} on Apple Music"
         elif prefix == "Podcast":

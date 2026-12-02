@@ -5,7 +5,7 @@ const frame = document.querySelector('iframe');
 frame.studioLanguage = () => new URLSearchParams(location.search).get('lang') || 'en';
 const art = '/icon.svg';
 const albums = ['Zebra Album', 'Alpha Album'].map((collectionName, index) =>
-    ({collectionName, collectionId: index + 1, artistName: 'Test Artist', artworkUrl100: art}));
+    ({collectionName, collectionId: index + 1, artistName: 'Test Artist & Other Artist', artworkUrl100: art}));
 const podcast = {collectionId: 14, trackId: 14, collectionName: 'Test Podcast',
     artistName: 'Test Host', artworkUrl100: art};
 const episodes = [['The middle', '2026-02-02'], ['The beginning', '2026-02-01'],
@@ -39,8 +39,11 @@ const responses = {
         automation_inspection: 'indirect triggers and inaccessible configuration may be missed',
     },
     'album_card_studio/activity': [],
-    'config/device_registry/list': [],
-    'config/entity_registry/list': [],
+    'config/device_registry/list': [{id: 'test_reader', name: 'Test reader'}],
+    'config/entity_registry/list': [
+        {device_id: 'test_reader', platform: 'esphome', entity_id: 'button.tagreader_ab9bbc_cancel_writing'},
+        {device_id: 'test_reader', platform: 'esphome', entity_id: 'light.tagreader_test_led'},
+    ],
     'config_entries/get': [],
 };
 let failFirstRouteSave = true;
@@ -64,7 +67,9 @@ frame.studioCall = async ({type, query, kind, show_id, artist_id, tag_id, name, 
         return;
     }
     if (type === 'tag/update') {
-        Object.assign(responses['tag/list'].find(tag => tag.id === tag_id), {name, description});
+        const tag = responses['tag/list'].find(tag => tag.id === tag_id);
+        if (name !== undefined) tag.name = name;
+        if (description !== undefined) tag.description = description;
         return;
     }
     if (type === 'tag/delete') {
@@ -83,13 +88,27 @@ frame.studioCall = async ({type, query, kind, show_id, artist_id, tag_id, name, 
     if (Object.hasOwn(responses, type)) return responses[type];
     throw new Error('Unexpected Studio request: ' + type);
 };
-frame.studioServices = () => ({test_reader_write_tag_id: {}});
+frame.studioServices = () => ({tagreader_ab9bbc_write_tag_id: {}});
+frame.studioHasButton = entityId =>
+    !frame.testCancelUnavailable && entityId === 'button.tagreader_ab9bbc_cancel_writing';
 let onScan;
 frame.studioSubscribe = async callback => {
     onScan = callback;
     return () => { onScan = undefined; };
 };
-frame.studioAction = async (domain, service, {tag_id}) => { frame.testExpectedTag = tag_id; };
-frame.testScan = matches => onScan({data: {tag_id: matches ? frame.testExpectedTag : 'different'}});
+frame.studioAction = async (domain, service, data) => {
+    if (domain === 'button' && service === 'press') {
+        frame.testCancelledEntity = data.entity_id;
+        return;
+    }
+    frame.testExpectedTag = data.tag_id;
+};
+frame.studioWatchState = async (id, callback) => {
+    if (id !== 'light.tagreader_test_led') throw Error('Wrong LED');
+    frame.testLed = (state, rgb_color) => callback({state, attributes: {rgb_color}});
+    return () => { frame.testLed = undefined; };
+};
+frame.testScan = (matches, device_id = 'test_reader') =>
+    onScan({data: {device_id, tag_id: matches ? frame.testExpectedTag : 'different'}});
 frame.src = '/studio.html';
 </script>

@@ -24,7 +24,16 @@ class AlbumCardStudioPanel extends HTMLElement {
    if(!this._hass?.user?.is_admin) return Promise.reject(new Error('Administrator access required'));
    return this._hass.connection.subscribeEvents(callback, 'tag_scanned');
   };
+  frame.studioWatchState = (entityId, callback) => {
+   if(!this._hass?.user?.is_admin) return Promise.reject(new Error('Administrator access required'));
+   return this._hass.connection.subscribeEvents(event => {
+    if(event.data?.entity_id === entityId) callback(event.data.new_state);
+   }, 'state_changed');
+  };
   frame.studioServices = () => this._hass?.services?.esphome || {};
+  frame.studioHasButton = entityId => Boolean(
+   this._hass?.states?.[entityId] && this._hass.states[entityId].state !== 'unavailable'
+  );
   frame.studioLanguage = () => this._hass?.locale?.language || this._hass?.language;
   frame.studioAction = (domain, service, data) => {
    if(!this._hass?.user?.is_admin) return Promise.reject(new Error('Administrator access required'));

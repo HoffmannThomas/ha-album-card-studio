@@ -4,7 +4,7 @@ from browser import expect
 from checks.navigation import select_tab
 
 
-def check_tag_statuses(studio):
+def check_tag_statuses(page, studio):
     expect(studio.get_by_text("Scanned", exact=True)).to_be_visible()
     expect(studio.get_by_text("✓ Verified", exact=True)).to_be_visible()
     expect(studio.get_by_text("NFC status", exact=True)).to_have_count(1)
@@ -19,6 +19,25 @@ def check_tag_statuses(studio):
         expect(action).to_have_attribute("title", tooltip)
         expect(action).to_have_text("")
         expect(action.locator("svg")).to_be_visible()
+    edit = actions.get_by_role("button", name="Edit Alexa playback", exact=True)
+    edit.click()
+    dialog = studio.get_by_role("dialog", name="Edit Alexa playback")
+    expect(dialog.get_by_label("Album name for Alexa")).to_have_value("Verified album")
+    dialog.get_by_label("Album name for Alexa").fill("Armer Pettersson")
+    dialog.get_by_label("Artist name for Alexa").fill("Sven Nordqvist")
+    dialog.get_by_role("button", name="Save", exact=True).click()
+    expect(studio.locator("#libraryStatus")).to_have_text("Alexa playback saved.")
+    frame = page.locator('iframe[title="Album Card Studio"]')
+    saved = frame.evaluate("""async frame => {
+        const tags = await frame.studioCall({type: 'tag/list'});
+        const tag = tags.find(tag => tag.id === 'verified');
+        const meta = JSON.parse(tag.description.slice('AlbumCardStudio:'.length));
+        return [tag.name, meta.playbackAlbum, meta.playbackArtist, meta.playbackCommand];
+    }""")
+    assert saved == ["Album: Verified album", "Armer Pettersson", "Sven Nordqvist", ""]
+    edit.click()
+    expect(dialog.get_by_label("Artist name for Alexa")).to_have_value("Sven Nordqvist")
+    dialog.get_by_role("button", name="Cancel", exact=True).click()
 
 
 def check_writer_progress(page, studio, capture=None):
@@ -28,41 +47,67 @@ def check_writer_progress(page, studio, capture=None):
     progress = studio.locator("#writerProgressPanel")
     expect(progress).to_be_visible()
     expect(progress.locator("#writerPhase")).to_have_text("Ready to write")
+    card = progress.locator("#writerCard")
+    expect(card).to_contain_text("Current card 1 of 4")
+    expect(card.locator("img")).to_be_visible()
+    first_title = card.locator("strong").inner_text()
+    expect(card.locator("img")).to_have_attribute("alt", first_title)
     expect(progress.locator('[aria-current="step"]')).to_have_text("Write card")
     expect(progress.locator("#writerClock")).to_contain_text("Verification time remaining")
-    progress.locator("#writeFinished").click()
+    frame = page.locator('iframe[title="Album Card Studio"]')
+    frame.evaluate("(frame) => { frame.testLed('on', [0,255,0]); frame.testLed('off'); }")
+    expect(progress.locator('[aria-current="step"]')).to_have_text("Write card")
+    frame.evaluate("(frame) => { frame.testLed('on', [255,0,255]); frame.testLed('off'); }")
     expect(progress.locator("#writerPhase")).to_have_text("Waiting for verification scan")
     expect(progress.locator('[aria-current="step"]')).to_have_text("Verify by re-reading")
     if capture:
         capture("NFC Writer waiting for verification")
-    frame = page.locator('iframe[title="Album Card Studio"]')
     frame.evaluate("(frame) => frame.testScan(false)")
     expect(progress.locator("#writeStatus")).to_contain_text("different tag")
     expect(progress.locator("#writerCount")).to_have_text("0 of 4 cards verified")
+    frame.evaluate("(frame) => frame.testScan(true, 'other_reader')")
+    expect(progress.locator("#writerCount")).to_have_text("0 of 4 cards verified")
     frame.evaluate("(frame) => frame.testScan(true)")
-    expect(progress.locator("#writerPhase")).to_have_text("Card verified")
-    expect(progress.locator("#writerCount")).to_have_text("1 of 4 cards verified")
-    expect(progress.locator("#writerSteps [data-complete]")).to_have_count(3)
-    expect(progress.locator("#writeNext")).to_be_visible()
-    if capture:
-        capture("NFC Writer card verified")
-
-    page.once("dialog", lambda dialog: dialog.accept())
-    progress.locator("#writeNext").click()
+    expect(card).to_contain_text("Current card 2 of 4")
+    expect(card.locator("strong")).not_to_have_text(first_title)
     expect(progress.locator("#writerPhase")).to_have_text("Ready to write")
+    expect(progress.locator("#writerCount")).to_have_text("1 of 4 cards verified")
+    expect(progress.locator("#writeNext")).to_be_hidden()
     frame.evaluate("(frame) => frame.testScan(true)")
+    expect(progress.locator("#writerPhase")).to_have_text("Ready to write")
     expect(progress.locator("#writerCount")).to_have_text("2 of 4 cards verified")
-    expect(progress.locator("#writeNext")).to_be_visible()
+    expect(card).to_contain_text("Current card 3 of 4")
+    playback = frame.evaluate("""async frame => {
+        const tags = await frame.studioCall({type: 'tag/list'});
+        const tag = tags.find(tag => tag.name?.startsWith('Album: Alpha Album von '));
+        const meta = JSON.parse(tag.description.slice('AlbumCardStudio:'.length));
+        return [meta.artist, meta.playbackAlbum, meta.playbackArtist];
+    }""")
+    assert playback == ["Test Artist & Other Artist", "Alpha Album", "Test Artist"]
     progress.locator("#writeCancel").click()
     expect(progress.locator("#writerPhase")).to_have_text("Cancelled by user")
+    expect(progress.locator("#writeStatus")).to_contain_text("Cancel writing sent")
     expect(progress.locator("#writerReset")).to_be_hidden()
+    expect(card).to_be_hidden()
+    assert frame.evaluate("(frame) => frame.testCancelledEntity") == "button.tagreader_ab9bbc_cancel_writing"
+
+    frame.evaluate("(frame) => { frame.testCancelUnavailable = true; frame.testCancelledEntity = null; }")
+    page.once("dialog", lambda dialog: dialog.accept())
+    studio.locator("#writerProgram").click()
+    expect(progress.locator("#writerPhase")).to_have_text("Ready to write")
+    progress.locator("#writeCancel").click()
+    expect(progress.locator("#writerReset")).to_be_visible()
+    expect(studio.locator("#writerProgram")).to_be_disabled()
+    assert frame.evaluate("(frame) => frame.testCancelledEntity") is None
+    progress.locator("#writerReset").click()
+    expect(studio.locator("#writerProgram")).to_be_enabled()
 
 
 def check_tag_deletion(studio):
     select_tab(studio, "Tags")
     row = studio.locator("#library .tagrow").filter(has_text="Album: Alpha Album")
     expect(row.get_by_text("✓ Verified")).to_be_visible()
-    delete = row.get_by_role("button", name="Delete Album: Alpha Album von Test Artist")
+    delete = row.get_by_role("button", name="Delete Album: Alpha Album von Test Artist & Other Artist")
     dialog = studio.get_by_role("dialog")
     delete.click()
     dialog.get_by_role("button", name="Cancel", exact=True).click()

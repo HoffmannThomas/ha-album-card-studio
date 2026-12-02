@@ -32,6 +32,10 @@ nav.studio-tabs{display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px;background:
 }
 @media screen{
  #writerProgressPanel #writerFeedback{margin:0}
+ #writerCard:not([hidden]){display:flex;align-items:center;gap:12px;margin:12px 0}
+ #writerCard img{width:72px;height:72px;flex:none;object-fit:contain;border-radius:6px}
+ #writerCard div{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+ #writerCard small,#writerCard span{color:#40566c}
  #writerSteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;list-style:none;padding:0;margin:12px 0}
  #writerSteps li{padding:7px 8px;border:1px solid #bdcddd;border-radius:6px;font-size:12px}
  #writerSteps li[aria-current="step"]{background:#1769aa;border-color:#1769aa;color:white;font-weight:650}
@@ -107,9 +111,11 @@ nav.studio-tabs{display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px;background:
 #library .tagactions .tagAction{display:grid;place-items:center;width:34px;min-height:34px;padding:0}
 #library .tagAction svg{width:17px;height:17px}
 #library .deleteTag{color:#9c2f2f}
-#tagDeleteDialog{width:min(440px,calc(100% - 28px));border:1px solid var(--line);border-radius:12px;padding:16px;color:inherit}
-#tagDeleteDialog::backdrop{background:#17243580}
-#tagDeleteDialog .controls{margin-bottom:0}
+#tagDeleteDialog,#tagPlaybackDialog{width:min(440px,calc(100% - 28px));border:1px solid var(--line);border-radius:12px;padding:16px;color:inherit}
+#tagDeleteDialog::backdrop,#tagPlaybackDialog::backdrop{background:#17243580}
+#tagDeleteDialog .controls,#tagPlaybackDialog .controls{margin-bottom:0}
+#tagPlaybackDialog label{display:grid;gap:4px;margin:12px 0}
+#tagPlaybackDialog input{margin:0;width:100%}
 #tagDeleteDialog .deleteTag{background:#9c2f2f;border-color:#9c2f2f;color:white}
 @media screen and (max-width:1000px){
  #library .tagactions .tagAction{width:40px;min-height:40px}
@@ -157,7 +163,17 @@ nav.studio-tabs{display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px;background:
   <p id="podcastRangeStatus" class="muted" role="status"></p>
  </div>
  <div id="podcastItems"></div>
-</div><details><summary>Add numbered album range</summary><label>Series <input id="rangeSeries" placeholder="e.g. Die drei ???"></label><label>From <input id="rangeFrom" type="number" min="0" max="9999" value="1"></label><label>To <input id="rangeTo" type="number" min="0" max="9999" value="10"></label><button id="rangeFind">Find range</button><div id="rangeStatus" role="status"></div><div id="rangeMatches"></div><button id="rangeAdd" disabled>Fill empty stickers</button></details><details><summary>Manual audio card (including playlists)</summary><select id="manualKind"><option value="album">Album</option><option value="playlist">Apple Music playlist</option><option value="podcast">Podcast show</option><option value="episode">Podcast episode</option></select><input id="manualDate" type="date" aria-label="Episode publication date"><input id="manualCommand" placeholder="Custom Alexa command (optional)"><input id="title" placeholder="Title"><input id="artist" placeholder="Artist / podcast show"><input id="file" type="file" accept="image/*"><button id="manual">Add</button></details></section><section id="sheetPanel"><h2><span class="step">2</span> Sheet cards <span id="sheetCount" class="count"></span></h2><p id="sheetEmpty" class="muted" hidden>Add a search result or a manual audio card to fill the sheet.</p><div id="sheetSlots" role="group" aria-label="Select sticker" hidden></div><div id="entries"></div><div class="controls"><button class="writer-only" id="registerAll">Register all</button><button class="writer-only" id="batchWrite">Program sheet</button><button id="clear" disabled>Clear sheet</button></div></section><section id="settingsPanel"><details id="sheetSettings"><summary>Sheet settings <span class="muted">· A4</span></summary><div id="settings"></div><select id="layout"><option value="info">Cover + title and artist</option><option value="contain">Entire cover</option><option value="cover">Fill (crop)</option></select><button id="reset">Reset dimensions</button><button id="refreshRuntime">Refresh album runtimes</button><p id="runtimeStatus" role="status"></p></details></section><section id="printPanel"><h2><span class="step">3</span> Print</h2><p class="muted">Print at actual size (100%).</p><div class="controls"><button id="print">Print / Save PDF</button><button id="test">Alignment test</button></div><div id="summary" role="status"></div></section><section id="writerPanel"><h2><span class="step">4</span> Program NFC cards</h2><p class="muted">Choose a reader and the cards to prepare, then follow the writing instructions.</p><div class="writerFields"><div><label for="writer">ESPHome writer action</label><select id="writer"></select><button id="refreshWriters">Refresh readers</button></div><div><label for="writerAlbum">Cards to prepare</label><select id="writerAlbum"></select><div id="writerSelectionInfo"></div></div></div><div class="controls"><button id="writerRegister">Register only</button><button id="writerProgram" class="primary">Register &amp; write</button><button id="writerLink">Link existing NFC card</button></div><p id="pauseInfo" role="status">Playback is automatically paused during programming.</p><details><summary>Advanced reader settings</summary><label for="cancelWriter">Cancel writing button entity (optional)</label><input id="cancelWriter" placeholder="button.…_cancel_writing"></details><p id="scanStatus" role="status">To reuse an existing card, select one item and choose Link existing NFC card.</p><button id="cancelScan" hidden>Cancel scan</button></section><section id="writerProgressPanel"><h2>Programming progress</h2><div id="writerFeedback" data-phase="idle"><strong id="writerPhase">Ready</strong><ol id="writerSteps" aria-label="Programming steps" hidden><li>Register tag</li><li>Write card</li><li>Verify by re-reading</li></ol><p id="writeStatus" role="status" aria-live="polite">Select cards above and choose Register &amp; write to begin.</p><button id="writeFinished" hidden>Reader signaled write complete</button><progress aria-label="Cards verified" id="writerProgress" value="0" max="1"></progress><p id="writerCount"></p><p id="writerClock"></p><details><summary>Action history</summary><ol id="writerHistory"></ol></details></div><button id="writerReset" hidden>I cancelled writing on the reader</button><button id="writeNext" hidden>Write next card</button><button id="writeCancel" hidden>Cancel programming</button></section><section id="tagsPanel"><h2>Your audio collection</h2><p class="muted">Manage registered cards, check NFC status and prepare replacements.</p><div id="libraryCount" class="metrics"></div><div class="controls"><input id="libraryFilter" placeholder="Filter name or tag ID"><select id="libraryScope"><option value="album">Studio audio tags</option><option value="all">All HA tags</option></select><button id="newCards" class="primary">+ Create cards</button><button id="refresh">Refresh</button><a href="/config/tags" target="_top">HA tags ↗</a></div><p id="libraryStatus" role="status" hidden></p><div id="tagAutomationInfo" hidden><p id="tagAutomationStatus" role="status"></p><div id="tagAutomationBroad"></div></div><div id="library"></div>
+</div><details><summary>Add numbered album range</summary><label>Series <input id="rangeSeries" placeholder="e.g. Die drei ???"></label><label>From <input id="rangeFrom" type="number" min="0" max="9999" value="1"></label><label>To <input id="rangeTo" type="number" min="0" max="9999" value="10"></label><button id="rangeFind">Find range</button><div id="rangeStatus" role="status"></div><div id="rangeMatches"></div><button id="rangeAdd" disabled>Fill empty stickers</button></details><details><summary>Manual audio card (including playlists)</summary><select id="manualKind"><option value="album">Album</option><option value="playlist">Apple Music playlist</option><option value="podcast">Podcast show</option><option value="episode">Podcast episode</option></select><input id="manualDate" type="date" aria-label="Episode publication date"><input id="manualCommand" placeholder="Custom Alexa command (optional)"><input id="title" placeholder="Title"><input id="artist" placeholder="Artist / podcast show"><input id="file" type="file" accept="image/*"><button id="manual">Add</button></details></section><section id="sheetPanel"><h2><span class="step">2</span> Sheet cards <span id="sheetCount" class="count"></span></h2><p id="sheetEmpty" class="muted" hidden>Add a search result or a manual audio card to fill the sheet.</p><div id="sheetSlots" role="group" aria-label="Select sticker" hidden></div><div id="entries"></div><div class="controls"><button class="writer-only" id="registerAll">Register all</button><button class="writer-only" id="batchWrite">Program sheet</button><button id="clear" disabled>Clear sheet</button></div></section><section id="settingsPanel"><details id="sheetSettings"><summary>Sheet settings <span class="muted">· A4</span></summary><div id="settings"></div><select id="layout"><option value="info">Cover + title and artist</option><option value="contain">Entire cover</option><option value="cover">Fill (crop)</option></select><button id="reset">Reset dimensions</button><button id="refreshRuntime">Refresh album runtimes</button><p id="runtimeStatus" role="status"></p></details></section><section id="printPanel"><h2><span class="step">3</span> Print</h2><p class="muted">Print at actual size (100%).</p><div class="controls"><button id="print">Print / Save PDF</button><button id="test">Alignment test</button></div><div id="summary" role="status"></div></section><section id="writerPanel"><h2><span class="step">4</span> Program NFC cards</h2><p class="muted">Choose a reader and the cards to prepare, then follow the writing instructions.</p><div class="writerFields"><div><label for="writer">ESPHome writer action</label><select id="writer"></select><button id="refreshWriters">Refresh readers</button></div><div><label for="writerAlbum">Cards to prepare</label><select id="writerAlbum"></select><div id="writerSelectionInfo"></div></div></div><div class="controls"><button id="writerRegister">Register only</button><button id="writerProgram" class="primary">Register &amp; write</button><button id="writerLink">Link existing NFC card</button></div><p id="pauseInfo" role="status">Playback is automatically paused during programming.</p><details><summary>Advanced reader settings</summary><label for="cancelWriter">Cancel writing button entity (optional)</label><input id="cancelWriter" placeholder="button.…_cancel_writing"></details><p id="scanStatus" role="status">To reuse an existing card, select one item and choose Link existing NFC card.</p><button id="cancelScan" hidden>Cancel scan</button></section><section id="writerProgressPanel"><h2>Programming progress</h2><div id="writerFeedback" data-phase="idle"><strong id="writerPhase">Ready</strong><div id="writerCard" hidden aria-live="polite"></div><ol id="writerSteps" aria-label="Programming steps" hidden><li>Register tag</li><li>Write card</li><li>Verify by re-reading</li></ol><p id="writeStatus" role="status" aria-live="polite">Select cards above and choose Register &amp; write to begin.</p><button id="writeFinished" hidden>Reader signaled write complete</button><progress aria-label="Cards verified" id="writerProgress" value="0" max="1"></progress><p id="writerCount"></p><p id="writerClock"></p><details><summary>Action history</summary><ol id="writerHistory"></ol></details></div><button id="writerReset" hidden>I cancelled writing on the reader</button><button id="writeNext" hidden>Write next card</button><button id="writeCancel" hidden>Cancel programming</button></section><section id="tagsPanel"><h2>Your audio collection</h2><p class="muted">Manage registered cards, check NFC status and prepare replacements.</p><div id="libraryCount" class="metrics"></div><div class="controls"><input id="libraryFilter" placeholder="Filter name or tag ID"><select id="libraryScope"><option value="album">Studio audio tags</option><option value="all">All HA tags</option></select><button id="newCards" class="primary">+ Create cards</button><button id="refresh">Refresh</button><a href="/config/tags" target="_top">HA tags ↗</a></div><p id="libraryStatus" role="status" hidden></p><div id="tagAutomationInfo" hidden><p id="tagAutomationStatus" role="status"></p><div id="tagAutomationBroad"></div></div><div id="library"></div>
+ <dialog id="tagPlaybackDialog" aria-labelledby="tagPlaybackTitle">
+  <h2 id="tagPlaybackTitle">Edit Alexa playback</h2>
+  <form id="tagPlaybackForm">
+   <label>Album name for Alexa <input id="tagPlaybackAlbum" required></label>
+   <label>Artist name for Alexa <input id="tagPlaybackArtist"></label>
+   <label>Full Alexa command (optional) <input id="tagPlaybackCommand" aria-describedby="tagPlaybackHint"></label>
+   <p class="muted" id="tagPlaybackHint">Leave the full command blank to use the album and artist fields. Omit the Alexa wake word.</p>
+   <div class="controls"><button type="button" id="tagPlaybackCancel">Cancel</button><button type="submit" class="primary">Save</button></div>
+  </form>
+ </dialog>
  <dialog id="tagDeleteDialog" aria-labelledby="tagDeleteTitle" aria-describedby="tagDeleteDescription">
   <h2 id="tagDeleteTitle"></h2>
   <p id="tagDeleteDescription"></p>
@@ -491,13 +507,37 @@ $('rangeAdd').onclick=()=>{
 function metadata(t){try{return t.description?.startsWith(marker)?JSON.parse(t.description.slice(marker.length)):null}catch{return null}}
 const key=a=>a.appleId?'apple:'+a.appleId:a.contentId?(a.kind+':'+a.contentId):(a.kind&&a.kind!=='album'?a.kind+':':'manual:')+(a.title||'').trim().toLowerCase()+'|'+(a.artist||'').trim().toLowerCase()+(a.date?'|'+a.date:'');
 const tags=()=>ws({type:'tag/list'}),id=t=>t.id||t.tag_id;
-async function register(a){if(!managed(name(a)))throw Error(tr('Unsupported audio tag name'));const all=await tags();let t=all.find(x=>metadata(x)?.key===key(a));if(!t&&all.some(x=>x.name===name(a)))throw Error(tr('Tag name already exists'));if(!t){const uuid=crypto.randomUUID?.()||'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=crypto.getRandomValues(new Uint8Array(1))[0]&15;return (c==='x'?r:(r&3)|8).toString(16)});const description=marker+JSON.stringify({...a,key:key(a)});if(description.length>1500000)throw Error(tr('Artwork too large'));await ws({type:'tag/create',tag_id:uuid,name:name(a),description});t=(await tags()).find(x=>id(x)===uuid);if(!t)throw Error(tr('Registration not confirmed; refresh before retrying'))}a.tagId=id(t);a.tag=t.name;save();render();status(tr('Registered: {tag}',{tag:a.tag}))}
+function registrationDescription(card){
+ const meta={...card,key:key(card)};
+ if(name(card).startsWith('Album: ')){
+  meta.playbackAlbum??=card.title;
+  meta.playbackArtist??=(card.artist||'').split(/[,;]|\s+&\s+/u,1)[0].trim();
+ }
+ const description=marker+JSON.stringify(meta);
+ if(description.length>1500000)throw Error(tr('Artwork too large'));
+ return description;
+}
+async function register(a){if(!managed(name(a)))throw Error(tr('Unsupported audio tag name'));const all=await tags();let t=all.find(x=>metadata(x)?.key===key(a));if(!t&&all.some(x=>x.name===name(a)))throw Error(tr('Tag name already exists'));if(!t){const uuid=crypto.randomUUID?.()||'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=crypto.getRandomValues(new Uint8Array(1))[0]&15;return (c==='x'?r:(r&3)|8).toString(16)});const description=registrationDescription(a);await ws({type:'tag/create',tag_id:uuid,name:name(a),description});t=(await tags()).find(x=>id(x)===uuid);if(!t)throw Error(tr('Registration not confirmed; refresh before retrying'))}a.tagId=id(t);a.tag=t.name;save();render();status(tr('Registered: {tag}',{tag:a.tag}))}
 async function registerOne(a){if(busy)return;busy=true;try{await register(a);await library()}catch(e){status(tr(e.message||String(e)))}finally{busy=false}}
 let writeQueue=[],writeIndex=0,writeRun=0,writeUnsub=null,writeTimer=null,writeActive=false,writeIssued=false;
-let writerBlocked=false,writerDeadline=0,writerClockTimer=null,writerServicePending=null;
+let writerBlocked=false,writerDeadline=0,writerClockTimer=null,writerServicePending=null,writeStateUnsub=null;
+let writerSignals={},batchReader=null;
 const writeStatus=t=>$('writeStatus').textContent=t;
+function renderWriterCard(){
+ const card=writeActive?writeQueue[writeIndex]:null,preview=$('writerCard');
+ preview.hidden=!card;
+ preview.replaceChildren();
+ if(!card)return;
+ const label=$('writeNext').hidden?'Current card {number} of {total}':'Next card {number} of {total}';
+ const details=el('div');
+ details.append(el('small',tr(label,{number:writeIndex+1,total:writeQueue.length})),el('strong',card.title));
+ if(card.artist)details.append(el('span',card.artist));
+ if(card.art)preview.append(image(card));
+ preview.append(details);
+}
 function writerPhase(phase,title,message,step=0){
  $('writerFeedback').dataset.phase=phase;$('writerPhase').textContent=title;writeStatus(message);
+ renderWriterCard();
  $('writerSteps').hidden=!step;
  for(const [index,item] of [...$('writerSteps').children].entries()){
   item.toggleAttribute('data-complete',index+1<step);
@@ -531,6 +571,7 @@ async function refreshWriters(){
    const o=el('option',counts.get(label)>1?label+' ('+id+')':label);o.value=id;o.title='esphome.'+id;select.append(o);
   }
   if(ids.includes(selected))select.value=selected;
+  updateCancelWriter();
  };
  populate({});
  if(!ids.length){if(!writeActive&&!busy)writeStatus(tr('No NFC writer found. Connect an ESPHome reader and refresh readers.'));return}
@@ -538,7 +579,7 @@ async function refreshWriters(){
   const [devices,entities,entries]=await Promise.all([ws({type:'config/device_registry/list'}),ws({type:'config/entity_registry/list'}).catch(()=>[]),ws({type:'config_entries/get',domain:'esphome'}).catch(()=>[])]);
   if(run!==writerRefreshSequence)return;
   const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
-  const labels={};
+  const labels={},signals={};
   for(const id of ids){
    const node=norm(id.replace(/_write_tag_id$/,''));
    const entryIds=new Set(entries.filter(e=>e.domain==='esphome'&&norm(e.title)===node).map(e=>e.entry_id));
@@ -548,24 +589,64 @@ async function refreshWriters(){
     if(!identifiers.length)return false;
     return norm(d.name)===node||identifiers.some(i=>norm(i[1])===node)||entities.some(e=>e.device_id===d.id&&e.platform==='esphome'&&[e.entity_id?.split('.')[1],e.unique_id].some(v=>norm(v).startsWith(node+'_')));
    });
-   if(candidates.length===1){const d=candidates[0];labels[id]=d.name_by_user||d.name||''}
+   const cancelDevice=entities.find(e=>e.entity_id===defaultCancelButton(id)&&e.platform==='esphome')?.device_id;
+   const device=devices.find(d=>d.id===cancelDevice)||(candidates.length===1?candidates[0]:null);
+   if(!device)continue;
+   labels[id]=device.name_by_user||device.name||'';
+   if(!id.startsWith('tagreader_'))continue;
+   const leds=entities.filter(e=>e.device_id===device.id&&e.platform==='esphome'&&/^light\..+_led$/.test(e.entity_id)&&!e.disabled_by);
+   if(leds.length===1)signals[id]={deviceId:device.id,led:leds[0].entity_id};
   }
+  writerSignals=signals;
   populate(labels);
  }catch(e){console.warn('Album Card Studio: reader names unavailable',e)}
 }
 $('refreshWriters').onclick=refreshWriters;
-$('writer').onchange=()=>localStorage.setItem('albumCardStudioWriter',$('writer').value);
-$('cancelWriter').value=localStorage.getItem('albumCardStudioCancelWriter')||'';
-$('cancelWriter').onchange=()=>localStorage.setItem('albumCardStudioCancelWriter',$('cancelWriter').value.trim());
-function stopListening(){clearTimeout(writeTimer);if(writeUnsub){writeUnsub();writeUnsub=null}}
-async function cancelWriting(reason=tr('Cancelled by user')){
- const issued=writeIssued;writeRun++;stopListening();writerStopClock();writeActive=false;writeIssued=false;busy=false;$('writeNext').hidden=true;$('writeCancel').hidden=true;
- writerBlocked=issued;writerLock(issued);if(!issued)endPause();
+const cancelWriterKey=service=>'albumCardStudioCancelWriter:'+service;
+function defaultCancelButton(service){return service?'button.'+service.replace(/_write_tag_id$/,'_cancel_writing'):''}
+function updateCancelWriter(){
+ const service=$('writer').value;
+ $('cancelWriter').value=service?localStorage.getItem(cancelWriterKey(service))||'':'';
+ $('cancelWriter').placeholder=defaultCancelButton(service)||'button.…_cancel_writing';
+}
+const previousWriter=localStorage.getItem('albumCardStudioWriter');
+const previousCancelButton=localStorage.getItem('albumCardStudioCancelWriter');
+if(previousWriter&&previousCancelButton){
+ if(localStorage.getItem(cancelWriterKey(previousWriter))===null)localStorage.setItem(cancelWriterKey(previousWriter),previousCancelButton);
+ localStorage.removeItem('albumCardStudioCancelWriter');
+}
+$('writer').onchange=()=>{localStorage.setItem('albumCardStudioWriter',$('writer').value);updateCancelWriter()};
+$('cancelWriter').onchange=()=>{if($('writer').value)localStorage.setItem(cancelWriterKey($('writer').value),$('cancelWriter').value.trim())};
+function stopListening(){
+ clearTimeout(writeTimer);
+ if(writeUnsub){writeUnsub();writeUnsub=null}
+ if(writeStateUnsub){writeStateUnsub();writeStateUnsub=null}
+}
+async function cancelWriting(reason=tr('Cancelled by user'),error=''){
+ const issued=writeIssued;writeRun++;stopListening();writerStopClock();writeActive=false;writeIssued=false;busy=true;$('writeNext').hidden=true;$('writeCancel').hidden=true;
+ writerBlocked=issued;writerLock(true);
+ const message=detail=>error?error+' — '+detail:detail;
  if(issued){
-  writerPhase('error',reason,tr('Remove all cards. The reader may still be armed. Press Cancel writing on the selected reader device page.'));
+  writerPhase('working',reason,tr('Keep cards away while Studio cancels writing on the reader.'));
   if(writerServicePending){try{await writerServicePending}catch(e){}}
+  const entity=$('cancelWriter').value.trim()||defaultCancelButton($('writer').value);
+  if(/^button\.[a-z0-9_]+$/.test(entity)&&window.frameElement.studioHasButton?.(entity)){
+   try{
+    await action('button','press',{entity_id:entity});
+    await endPause();
+    busy=false;writerBlocked=false;writerLock(false);
+    writerPhase(error?'error':'idle',reason,message(tr('Cancel writing sent to the reader. You can start again.')));
+    return;
+   }catch(e){console.warn('Could not cancel NFC writing',e)}
+  }
+  writerPhase('error',reason,message(tr('Remove all cards. The reader may still be armed. Press Cancel writing on the selected reader device page.')));
+  busy=false;
   $('writerReset').hidden=false;
- }else{writerLock(false);writerPhase('idle',reason,tr('No writing command is pending. You can start again.'))}
+ }else{
+  await endPause();
+  busy=false;writerLock(false);
+  writerPhase(error?'error':'idle',reason,message(tr('No writing command is pending. You can start again.')));
+ }
 }
 $('writeCancel').onclick=()=>cancelWriting();
 async function startWriting(albums){
@@ -573,8 +654,12 @@ async function startWriting(albums){
  if(writerBlocked){writeStatus(tr('Cancel the pending hardware write and acknowledge it before starting again.'));return}
  if(busy||writeActive){writeStatus(tr('A task is already active. Finish or cancel it first.'));return}
  if(!albums.length){writerPhase('error',tr('No albums selected'),tr('Add albums in Cover Studio first.'));return}
- if(!$('writer').value){await refreshWriters();if(!$('writer').value){writerPhase('error',tr('No reader found'),tr('Check ESPHome connectivity and refresh readers.'));return}}
+ if(!writerSignals[$('writer').value])await refreshWriters();
  if(busy||writeActive||writerBlocked)return;
+ const reader=$('writer').selectedOptions[0];
+ if(!reader){writerPhase('error',tr('No reader found'),tr('Check ESPHome connectivity and refresh readers.'));return}
+ if(!confirm(tr('Program {total} card(s) on {reader}?\n\nClear the reader first. Each card presented for writing will be overwritten.',{total:albums.length,reader:reader.textContent})))return;
+ batchReader=writerSignals[reader.value]||null;
  cancelScan('');
  busy=true;writeQueue=albums;writeIndex=0;
  $('writerHistory').replaceChildren();
@@ -584,16 +669,16 @@ async function startWriting(albums){
  await programNextCard();
 }
 $('writeNext').onclick=()=>programNextCard();
-$('writeFinished').onclick=()=>{
+function showVerificationStep(){
  if(!writeActive||$('writeFinished').hidden)return;
  writerPhase('waiting',tr('Waiting for verification scan'),tr('Remove the card, then present it again. Studio will compare the scanned tag ID with the registered ID.'),3);
-};
+}
+$('writeFinished').onclick=showVerificationStep;
 $('batchWrite').onclick=()=>startWriting(Object.entries(slots).filter(([n])=>+n<count()).sort((a,b)=>+a[0]-+b[0]).map(([,a])=>a));
 async function programNextCard(){
  if(!writeActive||busy||writerBlocked)return;
  const album=writeQueue[writeIndex],service=$('writer').value;
  if(!service){await cancelWriting(tr('No reader selected'));return}
- if(!confirm(tr('Card {number} of {total} — {title}\n\nRemove all cards from {reader} before pressing OK. The reader will arm automatically. The next card presented will be overwritten. Use a blank or intentionally replaceable card.',{number:writeIndex+1,total:writeQueue.length,title:album.title,reader:$('writer').selectedOptions[0].textContent}))){await cancelWriting(tr('Programming cancelled'));return}
  const run=++writeRun;busy=true;$('writeNext').hidden=true;
  try{
  writerPhase('working',tr('Registering tag'),tr('Checking or creating the Home Assistant tag for {title}…',{title:album.title}),1);
@@ -601,8 +686,10 @@ async function programNextCard(){
  const expected=album.tagId;if(!expected)throw Error(tr('No registered tag ID returned'));
  writerPhase('working',tr('Tag registered'),tr('Preparing the scan listener for {title}.',{title:album.title}),2);
  let armed=false;
+ let writeLedOn=false,writeLedFinished=false;
  const unsub=await window.frameElement.studioSubscribe(async event=>{
  if(run!==writeRun||!armed)return;
+ if(batchReader&&event.data?.device_id!==batchReader.deviceId)return;
  if(event.data?.tag_id!==expected){writeStatus(tr('A different tag was scanned. Remove it and re-read the intended card.'));return}
  armed=false;stopListening();writerStopClock();writeIssued=false;album.verifiedAt=new Date().toISOString();save();
  writerPhase('working',tr('Matching scan received'),tr('Saving verification for {title}…',{title:album.title}),3);
@@ -615,19 +702,32 @@ async function programNextCard(){
  if(run!==writeRun)return;busy=false;writeIndex++;
  const complete=writeIndex>=writeQueue.length;
  if(complete){writeActive=false;endPause();writerLock(false);$('writeCancel').hidden=true}
- $('writeNext').hidden=complete;
+ $('writeNext').hidden=complete||Boolean(batchReader);
  writerPhase('done',complete?(writeQueue.length===1?tr('Card verified'):tr('Batch complete')):tr('Card verified'),
   tr('{title} matched the registered ID. Remove the card.',{title:album.title})+
   (persisted?'':' '+tr('The verification record could not be saved.'))+
-  (complete?'':' '+tr('Choose Write next card when the reader is clear.')),4);
+  (complete||batchReader?'':' '+tr('Choose Write next card when the reader is clear.')),4);
  library().catch(console.warn);
+ if(!complete&&batchReader)await programNextCard();
  });
  if(run!==writeRun){unsub();return}writeUnsub=unsub;
+ if(batchReader&&window.frameElement.studioWatchState){
+  try{
+   const unsubscribeState=await window.frameElement.studioWatchState(batchReader.led,state=>{
+    if(run!==writeRun||!writeIssued)return;
+    const rgb=state?.attributes?.rgb_color;
+    if(state?.state==='on'&&rgb?.[0]>200&&rgb[1]<40&&rgb[2]>200)writeLedOn=true;
+    if(state?.state==='off'&&writeLedOn){writeLedFinished=true;if(armed)showVerificationStep()}
+   });
+   if(run!==writeRun){unsubscribeState();return}writeStateUnsub=unsubscribeState;
+  }catch(e){console.warn('Could not monitor NFC reader LED',e)}
+ }
  writerPhase('working',tr('Sending write command'),tr('Waiting for Home Assistant to accept the reader action. Keep cards away.'),2);
  writeIssued=true;const pending=action('esphome',service,{tag_id:expected});writerServicePending=pending;try{await pending}finally{if(writerServicePending===pending)writerServicePending=null}if(run!==writeRun)return;
  armed=true;writerPhase('awaiting-write',tr('Ready to write'),tr('Place the intended card on the reader. When the reader signals completion, remove the card and re-read it. You can mark the write complete here while you wait for the re-read.'),2);writerCountdown();
+ if(writeLedFinished)showVerificationStep();
  writeTimer=setTimeout(()=>{if(run===writeRun)cancelWriting(tr('Verification timed out'))},90000);
- }catch(e){if(run!==writeRun)return;const issued=writeIssued;await cancelWriting(tr('Programming failed'));writerPhase('error',tr('Programming failed'),(tr(e.message||String(e)))+(issued?' — '+tr('Cancel writing on the reader before retrying.'):' — '+tr('Registration may already exist; retry when ready.')))}
+ }catch(e){if(run!==writeRun)return;await cancelWriting(tr('Programming failed'),tr(e.message||String(e)))}
 }
 setTimeout(refreshWriters,500);
 let libraryTags=[], pendingScan=null, unsubscribeScan=null, scanTimer=null, scanGeneration=0;
@@ -648,7 +748,7 @@ async function armScan(a){
  if(existing&&(existing.name||existing.description)&&metadata(existing)?.key!==key(album))throw Error(tr('Tag already has a name or description; use an unused tag to avoid overwriting it'));
  if(!managed(name(album)))throw Error(tr('Unsupported audio tag name'));
  if(!confirm(tr('Link {title} to scanned tag {id}?',{title:album.title,id:tagId})))return;
- const description=marker+JSON.stringify({...album,key:key(album)});if(description.length>1500000)throw Error(tr('Artwork too large'));
+ const description=registrationDescription(album);
  if(existing)await ws({type:'tag/update',tag_id:tagId,name:name(album),description});
  else {try{await ws({type:'tag/create',tag_id:tagId,name:name(album),description})}catch(err){const latest=(await tags()).find(t=>id(t)===tagId);if(!latest||latest.name||latest.description)throw err;await ws({type:'tag/update',tag_id:tagId,name:name(album),description})}}
  const verified=(await tags()).find(t=>id(t)===tagId&&metadata(t)?.key===key(album));if(!verified)throw Error(tr('Link not confirmed'));
@@ -663,6 +763,7 @@ const tagActionPaths={
  print:'M6 9V3h12v6 M6 17H3V9h18v8h-3 M6 14h12v7H6z M6 12h1',
  write:'M4 16l-1 5 5-1L20 8l-4-4z M14 6l4 4',
  copy:'M8 8h12v12H8z M16 8V4H4v12h4',
+ command:'M4 5h16v11H9l-5 4z M8 10h8 M8 13h5',
  remove:'M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 10v7 M14 10v7',
  register:'M5 5h14v14H5z M12 8v8 M8 12h8',
  program:'M4 4h7v16H4z M7 12h1 M14 8q4 4 0 8 M17 5q7 7 0 14',
@@ -676,6 +777,37 @@ function tagAction(icon,label,handler,accessibleName=label){
  svg.setAttribute('stroke-width','1.7');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');
  path.setAttribute('d',tagActionPaths[icon]);svg.append(path);control.append(svg);
  return control;
+}
+async function editAlbumPlayback(tag){
+ if(busy||writeActive||writerBlocked||pendingScan)return;
+ const tagId=id(tag),original=metadata(tag),dialog=$('tagPlaybackDialog');
+ $('tagPlaybackAlbum').value=original.playbackAlbum??original.title??'';
+ $('tagPlaybackArtist').value=original.playbackArtist??original.artist??'';
+ $('tagPlaybackCommand').value=original.playbackCommand??'';
+ $('tagPlaybackCancel').onclick=()=>dialog.close();
+ $('tagPlaybackForm').onsubmit=event=>{
+  event.preventDefault();
+  const playbackAlbum=$('tagPlaybackAlbum').value.trim();
+  if(!playbackAlbum){$('tagPlaybackAlbum').value='';$('tagPlaybackAlbum').reportValidity();return}
+  const playbackArtist=$('tagPlaybackArtist').value.trim();
+  const playbackCommand=$('tagPlaybackCommand').value.trim();
+  dialog.close();
+  saveAlbumPlayback(tagId,{playbackAlbum,playbackArtist,playbackCommand});
+ };
+ dialog.showModal();
+}
+async function saveAlbumPlayback(tagId,playback){
+ const message=$('libraryStatus');
+ busy=true;
+ try{
+  const latest=(await tags()).find(item=>id(item)===tagId);
+  const meta=latest&&metadata(latest);
+  if(!meta||!latest.name?.startsWith('Album: '))throw Error(tr('Registered tag metadata not found'));
+  await ws({type:'tag/update',tag_id:tagId,description:marker+JSON.stringify({...meta,...playback})});
+  await library();
+  message.textContent=tr('Alexa playback saved.');
+ }catch(e){message.textContent=tr(e.message||String(e))}
+ finally{message.hidden=false;busy=false}
 }
 let tagAutomationRefs=new Map(),tagAutomationRequest=0;
 function automationReferenceGroup(label,entries,isEnabled){
@@ -749,6 +881,7 @@ function renderLibrary(){
  statuses.append(registration,written);
  r.append(details,statuses,scan);
  if(t&&a)actions.append(tagAction('print',tr('Reprint'),()=>{showTab('covers');add({...a,tag:t.name,tagId})}),tagAction('write',tr('Write replacement'),()=>startWriting([{...a,tag:t.name,tagId}])));
+ if(t&&metadata(t)&&t.name?.startsWith('Album: '))actions.append(tagAction('command',tr('Edit Alexa playback'),()=>editAlbumPlayback(t)));
  if(t)actions.append(tagAction('copy',tr('Copy ID'),async()=>{try{await navigator.clipboard.writeText(tagId);status(tr('Tag ID copied'))}catch{prompt(tr('Copy tag ID'),tagId)}}));
  else actions.append(tagAction('register',tr('Register'),()=>registerOne(a)),tagAction('program',tr('Register & write'),()=>startWriting([a])));
  if(!t||tagId){
