@@ -6,6 +6,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-05
+
+### Added
+
+- Create reusable 15-, 30-, or 60-minute NFC mixes for an Apple Music artist, with separate song and whole-story modes.
+- Cache complete stories and their ordered chapters in Home Assistant. For German PAW Patrol and Peppa Pig Hörspiele, supplement the catalogue by resolving Deezer release metadata back to Apple Music.
+- Announce the selected stories on compatible Echo players, stop previous playback before the introduction, and prepare chapter metadata while it speaks.
+- Configure an optional playback start volume per reader.
+
+### Changed
+
+- Make NFC batches easier to program and verify, including when switching between cards.
+- Recognize chapter numbers before or after a story title and exclude incomplete sets. Existing printed cards do not need to be rewritten.
+
 ## [0.10.0] - 2026-12-02
 
 ### Added

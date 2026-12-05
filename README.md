@@ -35,3 +35,22 @@ Open Add episode range, enter series and start/end (up to 100), then Find range.
 ## Changelog and releases
 
 See [CHANGELOG.md](CHANGELOG.md) for the full version history. New releases are automatically published from the manifest version, using the corresponding changelog entry as release notes. Every new version must include a non-empty matching entry.
+
+### Random artist cards
+
+For story mixes on a routed Echo with Alexa Media Player available, the Echo lists
+the selected stories before playback. Card Studio stops the previous playback and prepares chapter metadata while the introduction speaks. Scan again during the introduction to replace the pending mix; the new draw prefers stories not in the last announced mix when the duration allows it. Song cards and routes without Alexa Media Player
+keep their existing behavior.
+
+In Cover Studio, open **Create random card** and select an Apple Music artist, 15/30/60 minutes, and a print symbol. Choose **Songs** for music or **Complete stories (numbered chapters)** to avoid breaking up a story. The editor checks that the current provider catalogue can fill the chosen duration. Cards refer to a shared Home Assistant cache for each artist and content mode. The cache keeps each verified bundle with its ordered track IDs and total runtime. Scanning selects locally from the cache; the background import checks up to 16 releases every two minutes while building an active catalogue. Afterwards it checks for new releases daily, indexes up to eight, and revisits four older releases. It stores up to 5,000 verified bundles per artist and mode and retains the last usable cache if a fetch fails. A complete story lasting 55–65 minutes can play on its own on a 60-minute card. Existing cards can keep using their old embedded list as fallback and do not need to be rewritten. It can be printed and written to NFC through the regular Studio workflow.
+
+For the German PAW Patrol and Peppa Pig Hörspiele chapter catalogues, Card Studio supplements Music Assistant with Deezer's public release metadata, without a Deezer account. It checks each release against the configured German Apple catalogue by barcode (UPC/EAN), then falls back to matching the artist and normalized title. Only confirmed Apple releases supply tracks; Deezer is never used for playback. Failed lookups do not remove existing stories. Each background batch compares at most eight Deezer releases. Films over 65 minutes can be indexed but do not enter a 60-minute mix.
+
+For discographies larger than Music Assistant exposes, optionally set `ALBUM_CARD_STUDIO_APPLE_MUSIC_DEVELOPER_TOKEN` in the Home Assistant server process environment to a valid Apple Music developer token (not a user token). Album discovery then follows Apple Music's official catalogue pages for the configured storefront. Track lookup and playback still use Music Assistant. Keep the token out of YAML, cards, issue reports and version control, and renew it before it expires.
+
+
+#### German Peppa Wutz ready-made cards
+
+Use Home Assistant tag names `Playlist: Zufallskarte 15 Min`, `Playlist: Zufallskarte 30 Min`, or `Playlist: Zufallskarte 60 Min`. Each scan selects a new mix of complete German stories close to the requested duration, keeps chapter order, and sends the tracks directly to Music Assistant. Apple Music playlists are not changed.
+
+The reader's playback destination can be a Music Assistant player, or an Alexa player that has exactly one Music Assistant player with the same Home Assistant display name. Optional start volume is sent to the configured destination before playing. A blank start volume leaves it unchanged.

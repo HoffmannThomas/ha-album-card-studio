@@ -1,6 +1,9 @@
 """Album Card Studio."""
 from pathlib import Path
+from urllib.parse import urlsplit
+import asyncio
 import json
+import os
 import re
 import voluptuous as vol
 from aiohttp import ClientTimeout
@@ -11,11 +14,21 @@ from homeassistant.components import frontend
 from homeassistant.components import tag as ha_tag
 from homeassistant.core import callback
 import logging
-from time import monotonic
+from time import monotonic, time
 from collections import deque
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.event import async_call_later, async_track_time_interval
+from homeassistant.helpers.storage import Store
+
+from .catalogue_bridge import SERIES, CatalogueBridge
+from .random_cards import (
+    CUSTOM_NAME, DURATIONS, TRACK_ID, card_minutes, catalogue_units, story_mix,
+    CACHE_LIMIT, CATALOGUE_TTL, IMPORT_INTERVAL, RETRY_INTERVAL,
+    artist_pool_due, catalogue_batch, draw_story_card, merge_catalogue_units, random_source,
+    story_intro, validated_custom_pool, wait_for_story_intro,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -33,7 +46,7 @@ JSON_LD_SCRIPT = re.compile(
 TRACK_DURATION = re.compile(r"PT(?:(\d{1,3})H)?(?:(\d{1,3})M)?(?:(\d{1,3})S)?", re.ASCII)
 
 
-def album_playback_override(hass, tag_id, de):
+def studio_tag_metadata(hass, tag_id):
     collection = hass.data.get(getattr(ha_tag, "TAG_DATA", "tag"))
     tags = getattr(collection, "data", {})
     description = tags.get(tag_id, {}).get("description")
@@ -43,7 +56,12 @@ def album_playback_override(hass, tag_id, de):
         metadata = json.loads(description[len(TAG_METADATA_PREFIX):])
     except ValueError:
         return None
-    if not isinstance(metadata, dict):
+    return metadata if isinstance(metadata, dict) else None
+
+
+def album_playback_override(hass, tag_id, de):
+    metadata = studio_tag_metadata(hass, tag_id)
+    if not metadata:
         return None
     command = metadata.get("playbackCommand")
     if isinstance(command, str) and command.strip():
@@ -386,7 +404,11 @@ def routing_devices(hass):
     return sorted(readers.values(), key=lambda reader: reader["name"].casefold())
 
 
-@websocket_api.websocket_command({vol.Required("type"): "album_card_studio/routing", vol.Optional("routes"): {str: str}})
+@websocket_api.websocket_command({
+    vol.Required("type"): "album_card_studio/routing",
+    vol.Optional("routes"): {str: str},
+    vol.Optional("start_volumes"): {str: vol.All(int, vol.Range(min=0, max=100))},
+})
 @websocket_api.require_admin
 @callback
 def routing(hass, connection, msg):
@@ -396,9 +418,10 @@ def routing(hass, connection, msg):
         return
     devices = routing_devices(hass)
     players = [{"id": s.entity_id, "name": s.name} for s in hass.states.async_all("media_player")]
-    if "routes" in msg:
-        routes = msg["routes"]
-        previous = ({**entry.data, **entry.options}).get("reader_routes", {})
+    settings = {**entry.data, **entry.options}
+    if "routes" in msg or "start_volumes" in msg:
+        previous = settings.get("reader_routes", {})
+        routes = msg.get("routes", previous)
         known = {d["id"] for d in devices} | set(previous)
         targets = {p["id"] for p in players}
         if any(
@@ -408,14 +431,322 @@ def routing(hass, connection, msg):
         ):
             connection.send_error(msg["id"], "invalid_route", "Unknown reader or media player")
             return
-        hass.config_entries.async_update_entry(entry, options={**entry.options, "reader_routes": routes})
+        volumes = msg.get("start_volumes")
+        if volumes is None:
+            volumes = {
+                reader: volume
+                for reader, volume in settings.get("reader_start_volumes", {}).items()
+                if routes.get(reader) and routes[reader] == previous.get(reader)
+            }
+        if any(not routes.get(reader) or type(volume) is not int for reader, volume in volumes.items()):
+            connection.send_error(msg["id"], "invalid_start_volume", "Start volume requires a playback destination and a whole percent")
+            return
+        hass.config_entries.async_update_entry(
+            entry, options={**entry.options, "reader_routes": routes, "reader_start_volumes": volumes}
+        )
     settings = {**entry.data, **entry.options}
-    connection.send_result(msg["id"], {"devices": devices, "players": players, "routes": settings.get("reader_routes", {}), "configured": "reader_routes" in settings, "default_player": settings.get("player")})
+    connection.send_result(msg["id"], {
+        "devices": devices, "players": players, "routes": settings.get("reader_routes", {}),
+        "start_volumes": settings.get("reader_start_volumes", {}),
+        "configured": "reader_routes" in settings, "default_player": settings.get("player"),
+    })
 
+
+def random_card_destination(hass, player):
+    """Resolve the native route and its unique Music Assistant counterpart."""
+    registry = er.async_get(hass)
+    if (entity := registry.async_get(player)) is not None and entity.platform == "music_assistant":
+        return player
+    state = hass.states.get(player)
+    if state is None:
+        return None
+    matches = [
+        item.entity_id
+        for item in hass.states.async_all("media_player")
+        if item.name.casefold() == state.name.casefold()
+        and (candidate := registry.async_get(item.entity_id)) is not None
+        and candidate.platform == "music_assistant"
+    ]
+    return matches[0] if len(matches) == 1 else None
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "album_card_studio/random_card_preview",
+    vol.Required("minutes"): vol.In(DURATIONS),
+    vol.Required("reader"): str,
+})
+@websocket_api.require_admin
+@callback
+def random_card_preview(hass, connection, msg):
+    """Check the same selection and routing used by a scan without starting playback."""
+    entry = hass.data[DOMAIN].get("entry")
+    settings = {**entry.data, **entry.options} if entry else {}
+    player = settings.get("reader_routes", {}).get(msg["reader"])
+    destination = random_card_destination(hass, player) if player else None
+    if not destination:
+        connection.send_error(msg["id"], "invalid_route", "No unique Music Assistant counterpart for this reader")
+        return
+    mix = story_mix(msg["minutes"])
+    connection.send_result(msg["id"], {
+        "destination": destination,
+        "start_volume": settings.get("reader_start_volumes", {}).get(msg["reader"]),
+        "duration": mix["duration"], "stories": mix["titles"], "track_count": len(mix["tracks"]),
+    })
+
+
+def configured_music_assistant(hass):
+    clients = [
+        runtime.mass for entry in hass.config_entries.async_entries("music_assistant")
+        if (runtime := getattr(entry, "runtime_data", None)) and getattr(runtime, "mass", None)
+    ]
+    if len(clients) != 1:
+        raise ValueError("A single connected Music Assistant server is required")
+    return clients[0]
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "album_card_studio/random_artists",
+    vol.Required("query"): vol.All(str, vol.Length(min=2, max=120)),
+})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def random_artists(hass, connection, msg):
+    try:
+        mass = configured_music_assistant(hass)
+        async with asyncio.timeout(15):
+            result = await mass.music.search(msg["query"].strip(), ["artist"], limit=20)
+        artists = {}
+        for artist in result.artists:
+            for mapping in artist.provider_mappings:
+                if mapping.provider_domain == "apple_music" and mapping.available and TRACK_ID.fullmatch(mapping.item_id):
+                    artists.setdefault(mapping.item_id, {"id": mapping.item_id, "name": artist.name})
+    except Exception:
+        connection.send_error(msg["id"], "random_catalogue_error", "Music Assistant could not load Apple Music artists")
+        return
+    connection.send_result(msg["id"], list(artists.values()))
+
+
+def cached_pool(entry, *, catalogue=False):
+    """Normalize on-disk JSON, treating old or incomplete entries as misses."""
+    try:
+        return validated_custom_pool(entry, catalogue=catalogue)
+    except ValueError:
+        return []
+
+
+def cached_card_pools(state, metadata, minutes):
+    source = random_source(metadata, minutes)
+    if source:
+        entry = state["artist_pool_cache"].get(":".join(source), {})
+        units = cached_pool(entry, catalogue=True)
+        if units:
+            yield units
+    legacy = cached_pool(metadata)
+    if legacy:
+        yield legacy
+
+
+async def apple_catalogue_ids(hass, artist_id, country, token):
+    """Discover releases via Apple's official paginated catalogue, if configured."""
+    if not TRACK_ID.fullmatch(artist_id) or not re.fullmatch(r"[a-z]{2}", country):
+        raise ValueError("Invalid Apple catalogue source")
+    path = f"/v1/catalog/{country}/artists/{artist_id}/albums"
+    page = f"{path}?limit=100"
+    seen_pages, albums = set(), {}
+    session = async_get_clientsession(hass)
+    while page and len(albums) < CACHE_LIMIT:
+        parts = urlsplit(page)
+        if parts.scheme or parts.netloc or parts.path != path or page in seen_pages or len(seen_pages) >= 100:
+            raise ValueError("Invalid Apple catalogue continuation")
+        seen_pages.add(page)
+        async with session.get("https://api.music.apple.com" + page,
+                               headers={"Authorization": f"Bearer {token}"},
+                               allow_redirects=False, timeout=ClientTimeout(total=12)) as response:
+            response.raise_for_status()
+            payload = await response.json()
+        for album in payload["data"]:
+            album_id = album.get("id", "")
+            if isinstance(album_id, str) and TRACK_ID.fullmatch(album_id):
+                published = album.get("attributes", {}).get("releaseDate") or ""
+                albums.setdefault(album_id, published if isinstance(published, str) else "")
+        page = payload.get("next")
+    return sorted(albums, key=albums.get, reverse=True)[:CACHE_LIMIT]
+
+
+async def discover_artist_catalogue(hass, music, artist_id, token):
+    """Use Music Assistant by default, with optional full Apple catalogue paging."""
+    artist = await music.get_artist(artist_id, "apple_music")
+    if token:
+        config_entry = hass.data[DOMAIN]["entry"]
+        country = config_entry.options.get("country", config_entry.data.get("country", "DE")).lower()
+        ids = await apple_catalogue_ids(hass, artist_id, country, token)
+        if not ids:
+            raise ValueError("Apple Music returned an empty discography")
+        return artist.name, dict.fromkeys(ids, "apple_music")
+    albums = await music.get_artist_albums(artist_id, "apple_music")
+    mappings = {}
+    for album in albums:
+        for provider in album.provider_mappings:
+            if (provider.provider_domain == "apple_music" and provider.available
+                    and TRACK_ID.fullmatch(provider.item_id)):
+                mappings.setdefault(provider.item_id, provider.provider_instance)
+    if not mappings:
+        raise ValueError("Music Assistant returned an empty discography")
+    return artist.name, dict(list(mappings.items())[:CACHE_LIMIT])
+
+
+async def refresh_artist_cache(hass, artist_id, mode, *, seed=None):
+    """Index small batches, persist progress and keep playback independent of I/O."""
+    state = hass.data[DOMAIN]
+    cache = state["artist_pool_cache"]
+    key = f"{artist_id}:{mode}"
+    token = os.environ.get("ALBUM_CARD_STUDIO_APPLE_MUSIC_DEVELOPER_TOKEN")
+    studio = state.get("entry")
+    country = studio.options.get("country", studio.data.get("country", "DE")) if studio else "DE"
+    use_bridge = not token and country.upper() == "DE" and mode == "chapters" and artist_id in SERIES
+    origin = "apple" if token else ("ma+deezer" if use_bridge else "ma")
+    async with state["artist_pool_lock"]:
+        entry = cache.get(key, {})
+        if entry.get("origin") != origin:
+            entry = {**entry, "origin": origin, "discovered": None, "attempted": None,
+                     "initial_complete": False, "import_pending": True}
+        now = time()
+        if not artist_pool_due(entry, now):
+            return entry
+        entry = {**entry, "attempted": now}
+        previous = cached_pool(entry, catalogue=True)
+        if not previous and seed:
+            previous = cached_pool(seed)
+            if previous:
+                entry.update(artist=seed.get("artist"), randomUnits=previous)
+        cache[key] = entry
+        try:
+            music = configured_music_assistant(hass).music
+            mappings = entry.get("albums", {})
+            discovered = entry.get("discovered")
+            if not mappings or discovered is None or not 0 <= now - discovered < CATALOGUE_TTL:
+                try:
+                    async with asyncio.timeout(60):
+                        name, mappings = await discover_artist_catalogue(hass, music, artist_id, token)
+                    # JSON object keys may be sorted by storage; preserve release order separately.
+                    entry.update(artist=name, albums=mappings, album_order=list(mappings), discovered=now)
+                    entry.pop("retry_discovery", None)
+                except Exception:
+                    entry["retry_discovery"] = True
+                    raise
+            if entry.get("retry_discovery"):
+                entry.pop("retry_discovery")
+            album_ids = entry.get("album_order", list(mappings))
+            bridge_pending = False
+            if use_bridge:
+                matches, bridge_pending = await state["catalogue_bridge"].supplement(entry, artist_id, now)
+                # Retain exact native provider mappings when the release is already known.
+                provider = next(iter(mappings.values()), "apple_music")
+                album_ids = list(dict.fromkeys((*matches, *album_ids)))[:CACHE_LIMIT]
+                mappings = {i: mappings.get(i, provider) for i in album_ids}
+            indexed = {i: value for i, value in entry.get("indexed", {}).items() if i in mappings}
+            failures = {i: value for i, value in entry.get("failures", {}).items() if i in mappings}
+            initial = not entry.get("initial_complete") or bridge_pending
+            selected = catalogue_batch(album_ids, indexed, failures, now, initial)
+            semaphore = asyncio.Semaphore(2)
+
+            async def tracks(album_id):
+                try:
+                    async with semaphore, asyncio.timeout(7):
+                        result = await music.get_album_tracks(album_id, mappings[album_id])
+                    return album_id, result if isinstance(result, list) else None
+                except Exception:
+                    return album_id, None
+
+            groups = []
+            for album_id, result in await asyncio.gather(*(tracks(i) for i in selected)):
+                if result is None:
+                    failures[album_id] = time() + RETRY_INTERVAL
+                    continue
+                indexed[album_id] = time()
+                failures.pop(album_id, None)
+                groups.append(result)
+            entry.update(indexed=indexed, failures=failures)
+            if initial:
+                entry["initial_complete"] = all(i in indexed for i in album_ids)
+            entry["import_pending"] = bridge_pending or not entry["initial_complete"]
+            if groups:
+                units = catalogue_units(groups, mode, entry["artist"])
+                if units:
+                    entry.update(randomUnits=merge_catalogue_units(previous, units), updated=time())
+        except Exception:
+            entry["retry_discovery"] = True
+            _LOGGER.debug("Could not refresh Apple Music random-card catalogue; keeping cached data", exc_info=True)
+        finally:
+            state["artist_pool_store"].async_delay_save(lambda: cache, 2)
+        return entry
+
+
+async def refresh_registered_artist_cards(hass):
+    """Only maintain catalogues that are referenced by registered cards."""
+    collection = hass.data.get(getattr(ha_tag, "TAG_DATA", "tag"))
+    tags = getattr(collection, "data", {})
+    state = hass.data[DOMAIN]
+    previews = state.setdefault("artist_pool_previews", {})
+    now = time()
+    for source, deadline in list(previews.items()):
+        if deadline <= now:
+            previews.pop(source)
+    sources = dict.fromkeys(previews)
+    for tag_id, tag in tags.items():
+        raw = tag.get("description", "")
+        if not isinstance(raw, str) or "random:" not in raw:
+            continue
+        meta = studio_tag_metadata(hass, tag_id) or {}
+        source = random_source(meta)
+        if source and (source not in sources or cached_pool(meta)):
+            sources[source] = meta
+    for (artist_id, mode), metadata in sources.items():
+        await refresh_artist_cache(hass, artist_id, mode, seed=metadata)
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "album_card_studio/random_artist_pool",
+    vol.Required("artist"): vol.Match(r"^[0-9]{1,18}$"),
+    vol.Required("mode"): vol.In(("songs", "chapters")),
+    vol.Required("minutes"): vol.In(DURATIONS),
+})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def random_artist_pool(hass, connection, msg):
+    state = hass.data[DOMAIN]
+    source = msg["artist"], msg["mode"]
+    previews = state.setdefault("artist_pool_previews", {})
+    previews[source] = time() + 2 * 60 * 60
+    entry = state["artist_pool_cache"].get(":".join(source), {})
+    units = cached_pool(entry, catalogue=True)
+    if not units:
+        entry = await refresh_artist_cache(hass, *source)
+        units = cached_pool(entry, catalogue=True)
+    if not units:
+        connection.send_error(msg["id"], "random_catalogue_error", "Music Assistant could not load the artist catalogue")
+        return
+    try:
+        mix = story_mix(msg["minutes"], pool=units)
+    except ValueError:
+        connection.send_error(msg["id"], "insufficient_audio", "Not enough suitable tracks or complete chapters for this duration")
+        return
+    connection.send_result(msg["id"], {
+        "artist": entry["artist"], "artist_id": msg["artist"], "duration": mix["duration"],
+    })
 
 async def async_setup(hass, config):
     hass.data.setdefault(DOMAIN, {})
     hass.data[DOMAIN].setdefault("activity", deque(maxlen=200))
+    state = hass.data[DOMAIN]
+    store = state["artist_pool_store"] = Store(hass, 1, f"{DOMAIN}.artist_pools")
+    disk_cache = await store.async_load()
+    state["artist_pool_cache"] = {
+        key: value for key, value in (disk_cache.items() if isinstance(disk_cache, dict) else ())
+        if isinstance(value, dict)
+    }
+    state["artist_pool_lock"] = asyncio.Lock()
+    state["catalogue_bridge"] = CatalogueBridge(async_get_clientsession(hass))
     await hass.http.async_register_static_paths([StaticPathConfig("/album_card_studio_static", str(Path(__file__).parent / "www"), False)])
     websocket_api.async_register_command(hass, search)
     websocket_api.async_register_command(hass, artist_albums)
@@ -425,12 +756,118 @@ async def async_setup(hass, config):
     websocket_api.async_register_command(hass, diagnostics)
     websocket_api.async_register_command(hass, programming_pause)
     websocket_api.async_register_command(hass, routing)
+    websocket_api.async_register_command(hass, random_card_preview)
+    websocket_api.async_register_command(hass, random_artists)
+    websocket_api.async_register_command(hass, random_artist_pool)
     return True
+
+
+async def stop_story_output(hass, player, destination, superseded, *, settle=2.5):
+    """Stop the owner of the previous stream before speaking on this Echo."""
+    active = ("playing", "paused", "buffering")
+    if superseded.is_set():
+        return False
+
+    def player_state(entity):
+        return getattr(hass.states.get(entity), "state", None)
+
+    # These are two views of the same Echo; only stop the owner. Native
+    # Alexa can play ordinary cards even when the MA queue is idle.
+    target = next((entity for entity in (destination, player) if player_state(entity) in active), None)
+    if target is None:
+        return True
+    async with asyncio.timeout(5):
+        await hass.services.async_call(
+            "media_player", "media_stop", {"entity_id": target}, blocking=True,
+        )
+    deadline = asyncio.get_running_loop().time() + settle
+    while not superseded.is_set():
+        if player_state(target) in ("idle", "off", "standby"):
+            return True
+        remaining = deadline - asyncio.get_running_loop().time()
+        if remaining <= 0:
+            break
+        await asyncio.sleep(min(remaining, 0.1))
+    return False
+
+
+async def announce_story_mix(hass, player, destination, superseded, lock, speech):
+    """Serialize stop and voice dispatch, not the listener's cancellable wait."""
+    async with lock:
+        if not await stop_story_output(hass, player, destination, superseded) or superseded.is_set():
+            return False
+        async with asyncio.timeout(6):
+            await hass.services.async_call("notify", "alexa_media", {
+                "target": [player], "message": speech, "data": {"type": "tts"},
+            }, blocking=True)
+        return True
+
+
+async def prefetch_story_tracks(hass, tracks, superseded, slots, *, budget=10):
+    """Warm the server-side Apple Music metadata cache without touching playback."""
+    try:
+        music = configured_music_assistant(hass).music
+        # The earliest chapters matter most when the speech is short. Limit
+        # both provider concurrency and the work requested by a single scan.
+        prefix = tuple(dict.fromkeys(tracks[:18]))
+
+        async def lookup(uri):
+            async with slots:
+                if not superseded.is_set():
+                    try:
+                        await music.get_item_by_uri(uri)
+                    except Exception:
+                        _LOGGER.debug("Could not prefetch story track metadata", exc_info=True)
+
+        async with asyncio.timeout(budget):
+            for start in range(0, len(prefix), 3):
+                if superseded.is_set():
+                    return
+                await asyncio.gather(*(lookup(uri) for uri in prefix[start:start + 3]))
+    except TimeoutError:
+        pass
+    except Exception:
+        _LOGGER.debug("Story prefetch unavailable; normal playback remains enabled", exc_info=True)
+
+
+async def wait_for_story_with_prefetch(hass, superseded, speech, tracks, slots):
+    """Only the announcement sets the delay; a slow warm-up never extends it."""
+    warmup = asyncio.create_task(prefetch_story_tracks(hass, tracks, superseded, slots))
+    try:
+        return await wait_for_story_intro(superseded, speech)
+    finally:
+        warmup.cancel()
+        await asyncio.gather(warmup, return_exceptions=True)
+
+
+async def submit_card_playback(hass, lock, superseded, domain, data):
+    """A superseded scan must not start audio after another scan stops it."""
+    async with lock:
+        if superseded.is_set():
+            return False
+        await hass.services.async_call(domain, "play_media", data, blocking=True)
+        return True
 
 async def async_setup_entry(hass, entry):
     state = hass.data[DOMAIN]
     state["entry"] = entry
-    await panel_custom.async_register_panel(hass, frontend_url_path="album-card-studio", webcomponent_name="album-card-studio-panel", sidebar_title="Album Studio", sidebar_icon="mdi:contactless-payment-circle-outline", module_url="/album_card_studio_static/panel.js?v=0.10.0", require_admin=True)
+    await panel_custom.async_register_panel(hass, frontend_url_path="album-card-studio", webcomponent_name="album-card-studio-panel", sidebar_title="Album Studio", sidebar_icon="mdi:contactless-payment-circle-outline", module_url="/album_card_studio_static/panel.js?v=0.11.0", require_admin=True)
+
+    latest_scan_by_player = {}
+    output_locks = {}
+    story_prefetch_slots = asyncio.Semaphore(3)
+
+    async def refresh_cards(_now):
+        if state.get("artist_pool_sweep_running"):
+            return
+        state["artist_pool_sweep_running"] = True
+        try:
+            await refresh_registered_artist_cards(hass)
+        finally:
+            state["artist_pool_sweep_running"] = False
+
+    entry.async_on_unload(async_call_later(hass, 60, refresh_cards))
+    entry.async_on_unload(async_track_time_interval(hass, refresh_cards, timedelta(seconds=IMPORT_INTERVAL / 2)))
 
     async def scanned(event):
         settings = {**entry.data, **entry.options}
@@ -452,7 +889,38 @@ async def async_setup_entry(hass, entry):
         if not sep or not title.strip():
             return
         de = settings["language"] == "de"
-        if prefix == "Album":
+        minutes = card_minutes(name)
+        custom = CUSTOM_NAME.fullmatch(name)
+        if custom:
+            minutes = int(custom[1])
+        if minutes:
+            destination = random_card_destination(hass, player)
+            destination_state = hass.states.get(destination) if destination else None
+            if (destination_state is None or destination_state.state in ("unknown", "unavailable")
+                or not hass.services.has_service("music_assistant", "play_media")):
+                record(hass, "error", "Random card: Music Assistant player unavailable", name=name, player=player, device_id=device_id)
+                return
+            recent = state.setdefault("last_random_card_stories", {})
+            mix_key = (device_id, event.data.get("tag_id") if custom else minutes)
+            try:
+                previous = recent.get(mix_key, frozenset())
+                if custom:
+                    metadata = studio_tag_metadata(hass, event.data.get("tag_id")) or {}
+                    for pool in cached_card_pools(state, metadata, minutes):
+                        try:
+                            mix = (draw_story_card(minutes, previous, pool) if title.endswith(" (Geschichten)")
+                                   else story_mix(minutes, previous, pool=pool))
+                            break
+                        except ValueError:
+                            continue
+                    else:
+                        raise ValueError("No compatible cached catalogue for this card")
+                else:
+                    mix = draw_story_card(minutes, previous)
+            except ValueError:
+                record(hass, "error", "Random card: not enough verified audio", name=name, player=destination, device_id=device_id)
+                return
+        elif prefix == "Album":
             command = album_playback_override(hass, event.data.get("tag_id"), de)
             if command is None:
                 command = f"Spiele das Album {title} auf Apple Music" if de else f"Play the album {title} on Apple Music"
@@ -480,8 +948,73 @@ async def async_setup_entry(hass, entry):
             command = title
         else:
             return
+        # A newer playable card takes precedence on this Echo, even during speech.
+        if (old_scan := latest_scan_by_player.get(player)) is not None:
+            old_scan.set()
+        superseded = latest_scan_by_player[player] = asyncio.Event()
+        output_lock = output_locks.setdefault(player, asyncio.Lock())
+        if minutes:
+            # Remember what was drawn before speech so an immediate rescan can avoid it.
+            recent[mix_key] = frozenset(mix["titles"])
+            if len(recent) > 200:
+                recent.pop(next(iter(recent)))
+        volume = settings.get("reader_start_volumes", {}).get(device_id) if routes is not None else None
+        if volume is not None:
+            player_state = hass.states.get(player)
+            if player_state is None or player_state.state in ("unknown", "unavailable"):
+                record(hass, "error", "Playback skipped: volume target unavailable", name=name, player=player, device_id=device_id)
+                return
+            try:
+                await hass.services.async_call(
+                    "media_player", "volume_set", {"entity_id": player, "volume_level": volume / 100},
+                    blocking=True,
+                )
+            except Exception:
+                record(hass, "error", "Playback skipped: could not set start volume", name=name, player=player, device_id=device_id)
+                _LOGGER.exception("Could not set playback start volume for %s", player)
+                return
+        if superseded.is_set():
+            return
+        if minutes:
+            is_story = not custom or title.endswith(" (Geschichten)")
+            alexa = er.async_get(hass).async_get(player) if is_story else None
+            if alexa and alexa.platform == "alexa_media" and hass.services.has_service("notify", "alexa_media"):
+                speech = story_intro(mix["titles"], de)
+                try:
+                    announced = await announce_story_mix(
+                        hass, player, destination, superseded, output_lock, speech,
+                    )
+                except Exception:
+                    record(hass, "warning", "Could not stop previous audio or speak; replacing without announcement",
+                           name=name, player=player, device_id=device_id)
+                else:
+                    if announced:
+                        if not await wait_for_story_with_prefetch(
+                            hass, superseded, speech, mix["tracks"], story_prefetch_slots,
+                        ):
+                            return
+                    elif not superseded.is_set():
+                        record(hass, "warning", "Previous audio not idle; replacing without announcement",
+                               name=name, player=player, device_id=device_id)
+            if superseded.is_set():
+                return
+            try:
+                if not await submit_card_playback(hass, output_lock, superseded, "music_assistant", {
+                    "entity_id": destination, "media_id": mix["tracks"], "media_type": "track",
+                    "enqueue": "replace", "shuffle": False, "radio_mode": False,
+                }):
+                    return
+                record(hass, "playback", f"Random card: {len(mix['titles'])} complete items, {mix['duration']} s", name=name, player=destination, device_id=device_id)
+            except Exception:
+                record(hass, "error", "Random card playback failed", name=name, player=destination, device_id=device_id)
+                _LOGGER.exception("Music Assistant random card playback failed")
+            return
         try:
-            await hass.services.async_call("media_player", "play_media", {"entity_id": player, "media": {"media_content_id": command, "media_content_type": "custom", "metadata": {}}}, blocking=True)
+            if not await submit_card_playback(hass, output_lock, superseded, "media_player", {
+                "entity_id": player,
+                "media": {"media_content_id": command, "media_content_type": "custom", "metadata": {}},
+            }):
+                return
             record(hass, "playback", "Playback command accepted", name=name, player=player, device_id=device_id)
         except Exception as exc:
             record(hass, "error", "Playback command failed", name=name, player=player, device_id=device_id, error=type(exc).__name__)

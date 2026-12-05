@@ -55,9 +55,15 @@ def check_writer_progress(page, studio, capture=None):
     expect(progress.locator('[aria-current="step"]')).to_have_text("Write card")
     expect(progress.locator("#writerClock")).to_contain_text("Verification time remaining")
     frame = page.locator('iframe[title="Album Card Studio"]')
-    frame.evaluate("(frame) => { frame.testLed('on', [0,255,0]); frame.testLed('off'); }")
-    expect(progress.locator('[aria-current="step"]')).to_have_text("Write card")
-    frame.evaluate("(frame) => { frame.testLed('on', [255,0,255]); frame.testLed('off'); }")
+    phase = progress.locator("#writerPhase")
+    frame.evaluate("(frame) => frame.testLed('off')")
+    expect(phase).to_have_text("Ready to write")
+    for color in ([0, 255, 0], [255, 0, 255]):
+        frame.evaluate("(frame, rgb) => { frame.testLed('on', rgb); frame.testLed('off'); }", color)
+        expect(phase).to_have_text("Ready to write")
+    frame.evaluate("(frame) => frame.testLed('on', [255, 0, 0])")
+    expect(phase).to_have_text("Ready to write")
+    frame.evaluate("(frame) => frame.testLed('off')")
     expect(progress.locator("#writerPhase")).to_have_text("Waiting for verification scan")
     expect(progress.locator('[aria-current="step"]')).to_have_text("Verify by re-reading")
     if capture:

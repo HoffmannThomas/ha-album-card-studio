@@ -20,7 +20,7 @@ const responses = {
     'album_card_studio/routing': {
         devices: [{id: 'reader_a', name: 'Living room reader'}, {id: 'reader_b', name: 'Desk reader'}],
         players: [{id: 'media_player.living_room', name: 'Living room'}, {id: 'media_player.kitchen', name: 'Kitchen'}],
-        routes: {reader_a: 'media_player.living_room'}, configured: true,
+        routes: {reader_a: 'media_player.living_room'}, start_volumes: {reader_a: 12}, configured: true,
     },
     'album_card_studio/diagnostics': {
         automatic_playback: true, play_service: true, language: 'en',
@@ -47,7 +47,7 @@ const responses = {
     'config_entries/get': [],
 };
 let failFirstRouteSave = true;
-frame.studioCall = async ({type, query, kind, show_id, artist_id, tag_id, name, description, routes}) => {
+frame.studioCall = async ({type, query, kind, show_id, artist_id, tag_id, name, description, routes, start_volumes, artist}) => {
     if (type === 'album_card_studio/search') {
         if (kind === 'podcast') return [podcast];
         if (query === 'Sven Nordqvist') return [
@@ -77,6 +77,10 @@ frame.studioCall = async ({type, query, kind, show_id, artist_id, tag_id, name, 
         responses['tag/list'] = responses['tag/list'].filter(tag => tag.id !== tag_id);
         return;
     }
+    if (type === 'album_card_studio/random_artists') return [{id:'123',name:'Example Artist'}];
+    if (type === 'album_card_studio/random_artist_pool' && artist === '123') return {
+        artist:'Example Artist', artist_id:'123', duration:900,
+    };
     if (type === 'album_card_studio/programming_pause') return;
     if (type === 'album_card_studio/routing' && routes) {
         if (failFirstRouteSave && routes.reader_a === 'media_player.kitchen') {
@@ -84,6 +88,7 @@ frame.studioCall = async ({type, query, kind, show_id, artist_id, tag_id, name, 
             throw new Error('Test save failed');
         }
         responses[type].routes = routes;
+        if (start_volumes !== undefined) responses[type].start_volumes = start_volumes;
     }
     if (Object.hasOwn(responses, type)) return responses[type];
     throw new Error('Unexpected Studio request: ' + type);

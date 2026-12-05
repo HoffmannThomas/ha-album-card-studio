@@ -54,7 +54,9 @@ nav.studio-tabs{display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px;background:
 #routingEditor{border:0;padding:0;margin:0;min-width:0}
 #routingTable{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px}
 #routingTable .routingReaderColumn{width:34%}
+#routingTable .routingVolumeColumn{width:90px}
 #routingTable .routingActionColumn{width:76px}
+ #routingTable input{box-sizing:border-box;width:100%;min-width:0;margin:0}
 #routingTable th,#routingTable td{padding:8px;text-align:left;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 #routingTable thead{background:#f3f5f8;color:#526477}
 #routingTable thead th{font-weight:650}
@@ -68,6 +70,7 @@ nav.studio-tabs{display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px;background:
 @media screen and (max-width:600px){
  #routingTable th,#routingTable td{padding:6px 4px}
  #routingTable .routingReaderColumn{width:31%}
+ #routingTable .routingVolumeColumn{width:72px}
  #routingTable .routingActionColumn{width:61px}
  #routingTable td:last-child button{font-size:12px}
  #routingTable select{padding-inline-start:6px}
@@ -150,7 +153,7 @@ nav.studio-tabs{display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px;background:
  #sheetSlots button[aria-pressed="true"]{outline:2px solid #1769aa;outline-offset:-2px;font-weight:700}
  #sheetSlots button:focus-visible{outline-offset:2px}
 }
-</style><header style="display:flex;align-items:center;gap:12px"><img src="icon.svg" width="44" height="44" alt=""><div><h1>Album Card Studio</h1>Apple Music &amp; Podcasts · NFC cards</div><span class="version">v0.10.0</span></header><nav class="studio-tabs" aria-label="Studio tasks"><button data-tab="tags"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h8l10 10-6 6L3 9z M7 8h.01"/></svg>Tags</button><button data-tab="covers"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Cover Studio</button><button data-tab="writer"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16H5z M9 9q4 3 0 6 M12 7q7 5 0 10"/></svg>NFC Writer</button><button id="studioMore" type="button" aria-expanded="false" aria-controls="studioSecondaryTabs">More</button><div id="studioSecondaryTabs"><button data-tab="routing"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h5v5H4z M15 14h5v5h-5z M9 7h8v7 M6 10v7h9"/></svg>Playback Routing</button><button data-tab="diagnostics"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>Diagnostics</button><button data-tab="activity"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16 M4 12h16 M4 19h16"/></svg>Activity Log</button></div></nav><main data-tab="tags"><aside><section id="findPanel"><h2><span class="step">1</span> Find audio</h2><form id="search"><select id="searchKind" aria-label="Audio source"><option value="album">Apple Music albums</option><option value="podcast">Apple Podcasts shows</option><option value="episode">Apple Podcasts episodes (experimental)</option></select><input id="query" required aria-label="Search audio" placeholder="Album, artist or Apple Music link"><button>Search</button></form><div id="relatedAlbumControls" hidden><label>Filter by title or credit <input id="relatedAlbumFilter"></label></div><div class="search-sort" id="searchSort" hidden><label for="sort">Sort results</label><select id="sort"><option value="relevance">Relevance</option><option value="title">Title A–Z (natural order)</option><option value="artist">Artist A–Z, then title</option><option value="year">Release year, oldest first</option></select></div><div id="status" role="status"></div><div id="results"></div><div id="podcastPanel" hidden>
+</style><header style="display:flex;align-items:center;gap:12px"><img src="icon.svg" width="44" height="44" alt=""><div><h1>Album Card Studio</h1>Apple Music &amp; Podcasts · NFC cards</div><span class="version">v0.11.0</span></header><nav class="studio-tabs" aria-label="Studio tasks"><button data-tab="tags"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h8l10 10-6 6L3 9z M7 8h.01"/></svg>Tags</button><button data-tab="covers"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Cover Studio</button><button data-tab="writer"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16H5z M9 9q4 3 0 6 M12 7q7 5 0 10"/></svg>NFC Writer</button><button id="studioMore" type="button" aria-expanded="false" aria-controls="studioSecondaryTabs">More</button><div id="studioSecondaryTabs"><button data-tab="routing"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h5v5H4z M15 14h5v5h-5z M9 7h8v7 M6 10v7h9"/></svg>Playback Routing</button><button data-tab="diagnostics"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>Diagnostics</button><button data-tab="activity"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16 M4 12h16 M4 19h16"/></svg>Activity Log</button></div></nav><main data-tab="tags"><aside><section id="findPanel"><h2><span class="step">1</span> Find audio</h2><form id="search"><select id="searchKind" aria-label="Audio source"><option value="album">Apple Music albums</option><option value="podcast">Apple Podcasts shows</option><option value="episode">Apple Podcasts episodes (experimental)</option></select><input id="query" required aria-label="Search audio" placeholder="Album, artist or Apple Music link"><button>Search</button></form><div id="relatedAlbumControls" hidden><label>Filter by title or credit <input id="relatedAlbumFilter"></label></div><div class="search-sort" id="searchSort" hidden><label for="sort">Sort results</label><select id="sort"><option value="relevance">Relevance</option><option value="title">Title A–Z (natural order)</option><option value="artist">Artist A–Z, then title</option><option value="year">Release year, oldest first</option></select></div><div id="status" role="status"></div><div id="results"></div><div id="podcastPanel" hidden>
  <h3 id="podcastTitle" tabindex="-1"></h3>
  <div id="podcastLatest" class="entry podcastEpisode"></div>
  <p id="podcastStatus" class="muted" role="status"></p>
@@ -163,7 +166,18 @@ nav.studio-tabs{display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px;background:
   <p id="podcastRangeStatus" class="muted" role="status"></p>
  </div>
  <div id="podcastItems"></div>
-</div><details><summary>Add numbered album range</summary><label>Series <input id="rangeSeries" placeholder="e.g. Die drei ???"></label><label>From <input id="rangeFrom" type="number" min="0" max="9999" value="1"></label><label>To <input id="rangeTo" type="number" min="0" max="9999" value="10"></label><button id="rangeFind">Find range</button><div id="rangeStatus" role="status"></div><div id="rangeMatches"></div><button id="rangeAdd" disabled>Fill empty stickers</button></details><details><summary>Manual audio card (including playlists)</summary><select id="manualKind"><option value="album">Album</option><option value="playlist">Apple Music playlist</option><option value="podcast">Podcast show</option><option value="episode">Podcast episode</option></select><input id="manualDate" type="date" aria-label="Episode publication date"><input id="manualCommand" placeholder="Custom Alexa command (optional)"><input id="title" placeholder="Title"><input id="artist" placeholder="Artist / podcast show"><input id="file" type="file" accept="image/*"><button id="manual">Add</button></details></section><section id="sheetPanel"><h2><span class="step">2</span> Sheet cards <span id="sheetCount" class="count"></span></h2><p id="sheetEmpty" class="muted" hidden>Add a search result or a manual audio card to fill the sheet.</p><div id="sheetSlots" role="group" aria-label="Select sticker" hidden></div><div id="entries"></div><div class="controls"><button class="writer-only" id="registerAll">Register all</button><button class="writer-only" id="batchWrite">Program sheet</button><button id="clear" disabled>Clear sheet</button></div></section><section id="settingsPanel"><details id="sheetSettings"><summary>Sheet settings <span class="muted">· A4</span></summary><div id="settings"></div><select id="layout"><option value="info">Cover + title and artist</option><option value="contain">Entire cover</option><option value="cover">Fill (crop)</option></select><button id="reset">Reset dimensions</button><button id="refreshRuntime">Refresh album runtimes</button><p id="runtimeStatus" role="status"></p></details></section><section id="printPanel"><h2><span class="step">3</span> Print</h2><p class="muted">Print at actual size (100%).</p><div class="controls"><button id="print">Print / Save PDF</button><button id="test">Alignment test</button></div><div id="summary" role="status"></div></section><section id="writerPanel"><h2><span class="step">4</span> Program NFC cards</h2><p class="muted">Choose a reader and the cards to prepare, then follow the writing instructions.</p><div class="writerFields"><div><label for="writer">ESPHome writer action</label><select id="writer"></select><button id="refreshWriters">Refresh readers</button></div><div><label for="writerAlbum">Cards to prepare</label><select id="writerAlbum"></select><div id="writerSelectionInfo"></div></div></div><div class="controls"><button id="writerRegister">Register only</button><button id="writerProgram" class="primary">Register &amp; write</button><button id="writerLink">Link existing NFC card</button></div><p id="pauseInfo" role="status">Playback is automatically paused during programming.</p><details><summary>Advanced reader settings</summary><label for="cancelWriter">Cancel writing button entity (optional)</label><input id="cancelWriter" placeholder="button.…_cancel_writing"></details><p id="scanStatus" role="status">To reuse an existing card, select one item and choose Link existing NFC card.</p><button id="cancelScan" hidden>Cancel scan</button></section><section id="writerProgressPanel"><h2>Programming progress</h2><div id="writerFeedback" data-phase="idle"><strong id="writerPhase">Ready</strong><div id="writerCard" hidden aria-live="polite"></div><ol id="writerSteps" aria-label="Programming steps" hidden><li>Register tag</li><li>Write card</li><li>Verify by re-reading</li></ol><p id="writeStatus" role="status" aria-live="polite">Select cards above and choose Register &amp; write to begin.</p><button id="writeFinished" hidden>Reader signaled write complete</button><progress aria-label="Cards verified" id="writerProgress" value="0" max="1"></progress><p id="writerCount"></p><p id="writerClock"></p><details><summary>Action history</summary><ol id="writerHistory"></ol></details></div><button id="writerReset" hidden>I cancelled writing on the reader</button><button id="writeNext" hidden>Write next card</button><button id="writeCancel" hidden>Cancel programming</button></section><section id="tagsPanel"><h2>Your audio collection</h2><p class="muted">Manage registered cards, check NFC status and prepare replacements.</p><div id="libraryCount" class="metrics"></div><div class="controls"><input id="libraryFilter" placeholder="Filter name or tag ID"><select id="libraryScope"><option value="album">Studio audio tags</option><option value="all">All HA tags</option></select><button id="newCards" class="primary">+ Create cards</button><button id="refresh">Refresh</button><a href="/config/tags" target="_top">HA tags ↗</a></div><p id="libraryStatus" role="status" hidden></p><div id="tagAutomationInfo" hidden><p id="tagAutomationStatus" role="status"></p><div id="tagAutomationBroad"></div></div><div id="library"></div>
+</div><details><summary>Add numbered album range</summary><label>Series <input id="rangeSeries" placeholder="e.g. Die drei ???"></label><label>From <input id="rangeFrom" type="number" min="0" max="9999" value="1"></label><label>To <input id="rangeTo" type="number" min="0" max="9999" value="10"></label><button id="rangeFind">Find range</button><div id="rangeStatus" role="status"></div><div id="rangeMatches"></div><button id="rangeAdd" disabled>Fill empty stickers</button></details><details id="randomCardEditor"><summary>Create random card</summary>
+ <form id="randomArtistSearch"><label for="randomArtistQuery">Apple Music artist</label>
+ <input id="randomArtistQuery" minlength="2" maxlength="120" required>
+ <button>Find artists</button></form>
+ <div class="controls">
+ <label for="randomArtist">Artist</label><select id="randomArtist" disabled></select>
+ <label for="randomMinutes">Length</label><select id="randomMinutes"><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select>
+ <label for="randomMode">Content</label><select id="randomMode"><option value="songs">Songs</option><option value="chapters">Complete stories (numbered chapters)</option></select>
+ <label for="randomIcon">Print symbol</label><select id="randomIcon"><option value="music">Music note</option><option value="book">Book</option><option value="shuffle">Shuffle arrows</option></select>
+ <button id="randomAdd" type="button" disabled>Add random card to sheet</button>
+ </div>
+ <p id="randomCardStatus" role="status"></p></details><details><summary>Manual audio card (including playlists)</summary><select id="manualKind"><option value="album">Album</option><option value="playlist">Apple Music playlist</option><option value="podcast">Podcast show</option><option value="episode">Podcast episode</option></select><input id="manualDate" type="date" aria-label="Episode publication date"><input id="manualCommand" placeholder="Custom Alexa command (optional)"><input id="title" placeholder="Title"><input id="artist" placeholder="Artist / podcast show"><input id="file" type="file" accept="image/*"><button id="manual">Add</button></details></section><section id="sheetPanel"><h2><span class="step">2</span> Sheet cards <span id="sheetCount" class="count"></span></h2><p id="sheetEmpty" class="muted" hidden>Add a search result or a manual audio card to fill the sheet.</p><div id="sheetSlots" role="group" aria-label="Select sticker" hidden></div><div id="entries"></div><div class="controls"><button class="writer-only" id="registerAll">Register all</button><button class="writer-only" id="batchWrite">Program sheet</button><button id="clear" disabled>Clear sheet</button></div></section><section id="settingsPanel"><details id="sheetSettings"><summary>Sheet settings <span class="muted">· A4</span></summary><div id="settings"></div><select id="layout"><option value="info">Cover + title and artist</option><option value="contain">Entire cover</option><option value="cover">Fill (crop)</option></select><button id="reset">Reset dimensions</button><button id="refreshRuntime">Refresh album runtimes</button><p id="runtimeStatus" role="status"></p></details></section><section id="printPanel"><h2><span class="step">3</span> Print</h2><p class="muted">Print at actual size (100%).</p><div class="controls"><button id="print">Print / Save PDF</button><button id="test">Alignment test</button></div><div id="summary" role="status"></div></section><section id="writerPanel"><h2><span class="step">4</span> Program NFC cards</h2><p class="muted">Choose a reader and the cards to prepare, then follow the writing instructions.</p><div class="writerFields"><div><label for="writer">ESPHome writer action</label><select id="writer"></select><button id="refreshWriters">Refresh readers</button></div><div><label for="writerAlbum">Cards to prepare</label><select id="writerAlbum"></select><div id="writerSelectionInfo"></div></div></div><div class="controls"><button id="writerRegister">Register only</button><button id="writerProgram" class="primary">Register &amp; write</button><button id="writerLink">Link existing NFC card</button></div><p id="pauseInfo" role="status">Playback is automatically paused during programming.</p><details><summary>Advanced reader settings</summary><label for="cancelWriter">Cancel writing button entity (optional)</label><input id="cancelWriter" placeholder="button.…_cancel_writing"></details><p id="scanStatus" role="status">To reuse an existing card, select one item and choose Link existing NFC card.</p><button id="cancelScan" hidden>Cancel scan</button></section><section id="writerProgressPanel"><h2>Programming progress</h2><div id="writerFeedback" data-phase="idle"><strong id="writerPhase">Ready</strong><div id="writerCard" hidden aria-live="polite"></div><ol id="writerSteps" aria-label="Programming steps" hidden><li>Register tag</li><li>Write card</li><li>Verify by re-reading</li></ol><p id="writeStatus" role="status" aria-live="polite">Select cards above and choose Register &amp; write to begin.</p><button id="writeFinished" hidden>Reader signaled write complete</button><progress aria-label="Cards verified" id="writerProgress" value="0" max="1"></progress><p id="writerCount"></p><p id="writerClock"></p><details><summary>Action history</summary><ol id="writerHistory"></ol></details></div><button id="writerReset" hidden>I cancelled writing on the reader</button><button id="writeNext" hidden>Write next card</button><button id="writeCancel" hidden>Cancel programming</button></section><section id="tagsPanel"><h2>Your audio collection</h2><p class="muted">Manage registered cards, check NFC status and prepare replacements.</p><div id="libraryCount" class="metrics"></div><div class="controls"><input id="libraryFilter" placeholder="Filter name or tag ID"><select id="libraryScope"><option value="album">Studio audio tags</option><option value="all">All HA tags</option></select><button id="newCards" class="primary">+ Create cards</button><button id="refresh">Refresh</button><a href="/config/tags" target="_top">HA tags ↗</a></div><p id="libraryStatus" role="status" hidden></p><div id="tagAutomationInfo" hidden><p id="tagAutomationStatus" role="status"></p><div id="tagAutomationBroad"></div></div><div id="library"></div>
  <dialog id="tagPlaybackDialog" aria-labelledby="tagPlaybackTitle">
   <h2 id="tagPlaybackTitle">Edit Alexa playback</h2>
   <form id="tagPlaybackForm">
@@ -185,18 +199,19 @@ nav.studio-tabs{display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px;background:
  </dialog>
 </section><section id="routingPanel" hidden><h2>Playback routing</h2>
  <p class="muted">Assign each reader a playback destination or set it to programming only.</p>
+ <p class="muted">Leave start volume blank to keep the current volume.</p>
  <p id="routingStatus" class="muted" role="status"></p>
  <button id="routingRetry" hidden>Retry save</button>
  <fieldset id="routingEditor" disabled>
   <table id="routingTable" aria-label="NFC reader playback routes">
-   <colgroup><col class="routingReaderColumn"><col><col class="routingActionColumn"></colgroup>
-   <thead><tr><th scope="col">NFC reader</th><th scope="col">Playback destination</th><th scope="col">Actions</th></tr></thead>
+   <colgroup><col class="routingReaderColumn"><col><col class="routingVolumeColumn"><col class="routingActionColumn"></colgroup>
+   <thead><tr><th scope="col">NFC reader</th><th scope="col">Playback destination</th><th scope="col">Start volume (%)</th><th scope="col">Actions</th></tr></thead>
    <tbody id="routingRows"></tbody>
    <tfoot><tr id="routingAddRow">
     <td><select id="newRouteReader" aria-label="Reader to add"><option value="">Choose reader</option></select></td>
     <td><select id="newRoutePlayer" aria-label="Destination for new reader" disabled><option value="__choose__">Choose destination</option></select></td>
-    <td></td>
-   </tr><tr id="routingAddUnavailable" hidden><td colspan="3" class="routingEmpty"></td></tr></tfoot>
+    <td></td><td></td>
+   </tr><tr id="routingAddUnavailable" hidden><td colspan="4" class="routingEmpty"></td></tr></tfoot>
   </table>
  </fieldset>
 </section><section id="diagnosticsPanel" hidden>
@@ -221,7 +236,7 @@ nav.studio-tabs{display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px;background:
   </details>
  </div>
 </section><section id="activityPanel" hidden><h2>Activity Log</h2><button id="refreshActivity">Refresh</button><select id="activityFilter"><option value="">All events</option><option value="scan">Tag scans</option><option value="playback">Playback commands</option><option value="error">Errors</option></select><p>Latest 200 events since Home Assistant started. Includes all tag scans.</p><div id="activityResults" role="status"></div></section></aside><article aria-label="Print preview"><div id="preview"><div id="paper"></div></div></article></main>
-<script src="studio-i18n.js?v=0.10.0"></script>
+<script src="studio-i18n.js?v=0.11.0"></script>
 <script>
 localizeStudioMarkup();
 const $=id=>document.getElementById(id),defaults={width:80,height:50,gapX:15,gapY:5,left:18,top:15,cols:2,rows:5},marker='AlbumCardStudio:';
@@ -286,7 +301,7 @@ function render(){queueMicrotask(loadRuntimes);refreshWriterAlbums();const p=$('
  $('sheetEmpty').hidden=!dimensionsValid||used>0;
  $('clear').disabled=!Object.keys(slots).length;
  $('print').disabled=$('test').disabled=!dimensionsValid;if(!dimensionsValid){$('summary').textContent=tr('Invalid A4 dimensions');return}for(let n=0;n<count();n++){const a=slots[n],d=el('div');d.className='slot'+(n===selected?' active':'')+(!a?' empty':'');Object.assign(d.style,{left:(config.left+n%config.cols*(config.width+config.gapX))+'mm',top:(config.top+Math.floor(n/config.cols)*(config.height+config.gapY))+'mm',width:config.width+'mm',height:config.height+'mm'});d.onclick=()=>{selected=n;render()};if(a){const i=image(a);if(layout==='info'){const b=el('div'),t=el('div');b.className='info';t.append(el('strong',a.title),el('br'),el('small',a.artist),el('br'),el('small',(a.kind==='podcast_latest'?[tr('Latest episode')]:[a.year,runtimeLabel(a.runtimeMs)].filter(Boolean)).join(' · ')));b.append(i,t);d.append(b)}else{i.style.objectFit=layout;d.append(i)}const r=el('div');r.className='entry sheetItem'+(n===selected?' selected':'');const title=button((n+1)+'. '+a.title,()=>{selected=n;render()});title.className='sheetTitle';r.append(image(a),title,button(tr('Remove'),()=>{if(writeActive||busy)return;delete slots[n];render();save()}));entries.append(r)}else d.append(el('span',String(n+1)));p.append(d)}$('summary').textContent=tr('{used} of {total} stickers filled · Selected sticker {selected}',{used,total:count(),selected:selected+1});scale()}
-function add(a){if(writeActive||busy)return;if(!valid())return;if(slots[selected]&&!confirm(tr('Replace selected sticker?')))return;slots[selected]={...a};for(let i=1;i<=count();i++){const n=(selected+i)%count();if(!slots[n]){selected=n;break}}render();save()}
+function add(a){if(writeActive||busy)return;if(!valid())return;if(slots[selected]&&!confirm(tr('Replace selected sticker?')))return;slots[selected]={...a};for(let i=1;i<=count();i++){const n=(selected+i)%count();if(!slots[n]){selected=n;break}}render();save();return true}
 let searchResults=[],searchSequence=0,podcastSequence=0,podcastEpisodes=[],relatedAlbums=false;
 const episodeResultLimit=20;
 const newestEpisodes=(a,b)=>String(b.releaseDate||'').localeCompare(String(a.releaseDate||''))||b.trackId-a.trackId;
@@ -716,8 +731,9 @@ async function programNextCard(){
    const unsubscribeState=await window.frameElement.studioWatchState(batchReader.led,state=>{
     if(run!==writeRun||!writeIssued)return;
     const rgb=state?.attributes?.rgb_color;
-    if(state?.state==='on'&&rgb?.[0]>200&&rgb[1]<40&&rgb[2]>200)writeLedOn=true;
+    // Adonno write_tag_id uses red; green is a scan flash and magenta is random writing.
     if(state?.state==='off'&&writeLedOn){writeLedFinished=true;if(armed)showVerificationStep()}
+    writeLedOn=state?.state==='on'&&rgb?.[0]>200&&rgb[1]<40&&rgb[2]<40;
    });
    if(run!==writeRun){unsubscribeState();return}writeStateUnsub=unsubscribeState;
   }catch(e){console.warn('Could not monitor NFC reader LED',e)}
@@ -960,6 +976,51 @@ async function deleteTag(tag,card,title){
  }
 }
 $('registerAll').onclick=async()=>{if(busy)return;busy=true;try{for(const [n,a] of Object.entries(slots))if(+n<count())await register(a);await library()}catch(e){status(tr(e.message||String(e)))}finally{busy=false}};
+const randomSymbols={
+ music:'<path d="M92 106V46l56-14v58M92 106c0 11-11 20-25 20s-23-6-23-14 11-18 25-18c9 0 17 2 23 5m56-9c0 11-11 20-25 20s-23-6-23-14 11-18 25-18c9 0 17 2 23 5M92 61l56-14"/>',
+ book:'<path d="M40 43c22-5 41 0 60 14 19-14 38-19 60-14v76c-22-5-41 0-60 14-19-14-38-19-60-14zm60 14v76M54 64c12-1 22 3 33 8m-33 12c12-1 22 3 33 8m26-20c11-5 21-9 33-8m-33 28c11-5 21-9 33-8"/>',
+ shuffle:'<path d="M36 58h25c31 0 47 60 76 60h26m-19-19 19 19-19 19M36 118h25c11 0 21-9 30-22m18-22c9-11 17-16 28-16h26m-19-19 19 19-19 19"/>'
+};
+function randomArtwork(icon,minutes){
+ const body=randomSymbols[icon]||randomSymbols.shuffle;
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><rect width="200" height="200" fill="#eaf4fb"/><g stroke="#16354e" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round">'+body+'</g><text x="100" y="175" text-anchor="middle" fill="#16354e" font-size="29" font-family="sans-serif" font-weight="bold">'+minutes+' min</text></svg>';
+ return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
+let randomArtistRun=0, randomBuilding=false;
+$('randomArtistSearch').onsubmit=async event=>{
+ event.preventDefault();
+ const selected=$('randomArtist'), message=$('randomCardStatus'), button=$('randomAdd');
+ const q=$('randomArtistQuery').value.trim(), thisRun=++randomArtistRun;
+ selected.replaceChildren();selected.disabled=true;button.disabled=true;
+ if(q.length<2)return;
+ message.textContent=tr('Finding artists.');
+ try{
+  const result=await ws({type:'album_card_studio/random_artists',query:q});
+  if(randomArtistRun!==thisRun)return;
+  selected.append(new Option(tr('Choose artist'),''));
+  for(const artist of result)selected.append(new Option(artist.name,artist.id));
+  selected.disabled=!result.length;
+  message.textContent=result.length?'':tr('No Apple Music artists found.');
+ }catch(e){if(randomArtistRun===thisRun)message.textContent=tr(e.message||String(e))}
+};
+$('randomArtist').onchange=()=>{$('randomAdd').disabled=!$('randomArtist').value||randomBuilding};
+$('randomAdd').onclick=async()=>{
+ if(randomBuilding||!$('randomArtist').value)return;
+ const artist=$('randomArtist').value, minutes=Number($('randomMinutes').value), mode=$('randomMode').value, icon=$('randomIcon').value;
+ const run=randomArtistRun, message=$('randomCardStatus');
+ randomBuilding=true;$('randomAdd').disabled=true;
+ message.textContent=tr('Checking matching audio for this card.');
+ try{
+  const data=await ws({type:'album_card_studio/random_artist_pool',artist,minutes,mode});
+  if(run!==randomArtistRun)return;
+  const title='Zufallsmix '+minutes+' Min: '+data.artist+(mode==='chapters'?' (Geschichten)':' (Lieder)');
+  if(add({kind:'playlist',title,artist:data.artist,contentId:'random:'+artist+':'+minutes+':'+mode,
+   runtimeMs:minutes*60000,art:randomArtwork(icon,minutes)})){
+   message.textContent=tr('Random card is ready to print or program.');
+  }else message.textContent='';
+ }catch(e){if(run===randomArtistRun)message.textContent=tr(e.message||String(e))}
+ finally{randomBuilding=false;$('randomAdd').disabled=!$('randomArtist').value}
+};
 $('manual').onclick=()=>{const f=$('file').files[0],title=$('title').value.trim(),artist=$('artist').value.trim();const kind=$('manualKind').value,date=$('manualDate').value,command=$('manualCommand').value.trim();if(!f||!title||(!artist&&kind==='album')||(!command&&kind==='episode'&&(!date||!artist)))return status(tr('Enter title and artwork; albums need artist, episodes need show and date or custom command'));const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,900/Math.max(i.width,i.height));c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);add({title,artist,kind,date:kind==='episode'?date:undefined,command,year:kind==='episode'?date.slice(0,4):undefined,art:c.toDataURL('image/jpeg',.85)})};i.src=r.result};r.readAsDataURL(f)};
 function refreshLibrary(){
  library();
@@ -979,7 +1040,7 @@ function routeDestinations(select,players){
  for(const player of players)routeOption(select,player.id,names.get(player.name)>1?player.name+' ('+player.id+')':player.name);
 }
 function renderRouting(){
- const {routes,devices,players}=routingData;
+ const {routes,devices,players,start_volumes:volumes={}}=routingData;
  const rows=$('routingRows'),reader=$('newRouteReader'),destination=$('newRoutePlayer');
  rows.replaceChildren();reader.replaceChildren();destination.replaceChildren();
  const available=devices.filter(device=>!Object.hasOwn(routes,device.id)).sort((a,b)=>collator.compare(a.name,b.name));
@@ -993,23 +1054,35 @@ function renderRouting(){
  routeDestinations(destination,destinations);destination.disabled=true;
  for(const [readerId,playerId] of Object.entries(routes)){
   const label=devices.find(device=>device.id===readerId)?.name||readerId;
-  const row=el('tr'),heading=el('th',label),playerCell=el('td'),actions=el('td'),select=el('select');
+  const row=el('tr'),heading=el('th',label),playerCell=el('td'),volumeCell=el('td'),actions=el('td'),select=el('select');
   heading.scope='row';
   select.setAttribute('aria-label',tr('Playback destination for {reader}',{reader:label}));
   select.dataset.routeReader=readerId;
   routeDestinations(select,destinations);
   if(playerId&&!destinations.some(player=>player.id===playerId))routeOption(select,playerId,tr('Unavailable: {player}',{player:playerId}));
   select.value=playerId;
-  select.onchange=()=>saveRouting({...routes,[readerId]:select.value},readerId);
+  const withoutVolume=()=>{const next={...volumes};delete next[readerId];return next;};
+  select.onchange=()=>saveRouting({...routes,[readerId]:select.value},readerId,withoutVolume());
+  const volume=el('input');
+  volume.type='number';volume.min='0';volume.max='100';volume.step='1';
+  volume.disabled=!playerId;volume.value=volumes[readerId]??'';volume.placeholder=tr('Unchanged');
+  volume.dataset.routeVolumeReader=readerId;
+  volume.setAttribute('aria-label',tr('Start volume for {reader}',{reader:label}));
+  volume.onchange=()=>{
+   if(!volume.reportValidity())return;
+   const next=withoutVolume();
+   if(volume.value!=='')next[readerId]=Number(volume.value);
+   saveRouting(routes,readerId,next,true);
+  };
   const remove=button(tr('Remove'),()=>{
-   const next={...routes};delete next[readerId];saveRouting(next);
+   const next={...routes};delete next[readerId];saveRouting(next,undefined,withoutVolume());
   });
   remove.setAttribute('aria-label',tr('Remove route for {reader}',{reader:label}));
-  playerCell.append(select);actions.append(remove);row.append(heading,playerCell,actions);rows.append(row);
+  playerCell.append(select);volumeCell.append(volume);actions.append(remove);row.append(heading,playerCell,volumeCell,actions);rows.append(row);
  }
  if(!rows.children.length){
   const row=el('tr'),cell=el('td',tr('No reader routes yet.'));
-  cell.colSpan=3;cell.className='routingEmpty';row.append(cell);rows.append(row);
+  cell.colSpan=4;cell.className='routingEmpty';row.append(cell);rows.append(row);
  }
 }
 async function loadRouting(){
@@ -1027,7 +1100,7 @@ async function loadRouting(){
   if(run===routingRequest)$('routingStatus').textContent=tr('Could not load reader routes. {error}',{error:tr(error.message||String(error))});
  }
 }
-async function saveRouting(routes,focusReader){
+async function saveRouting(routes,focusReader,start_volumes=routingData?.start_volumes||{},focusVolume=false){
  if(routingSaving||!routingData)return;
  if(!routingData.configured&&!confirm(tr('Switch to per-reader routing? Unmapped readers will no longer trigger Studio playback.'))){
   renderRouting();$('newRouteReader').focus();return;
@@ -1037,16 +1110,16 @@ async function saveRouting(routes,focusReader){
  editor.disabled=true;retry.hidden=true;
  message.textContent=tr('Saving reader routes…');
  try{
-  routingData=await ws({type:'album_card_studio/routing',routes});
+  routingData=await ws({type:'album_card_studio/routing',routes,start_volumes});
   message.textContent=tr('Saved. Unmapped readers do not play.');
  }catch(error){
   message.textContent=tr('Could not save. Showing the last saved routes. {error}',{error:tr(error.message||String(error))});
-  retry.onclick=()=>saveRouting(routes,focusReader);
+  retry.onclick=()=>saveRouting(routes,focusReader,start_volumes,focusVolume);
   retry.hidden=false;
  }finally{
   routingSaving=false;renderRouting();editor.disabled=false;
   if(document.querySelector('main').dataset.tab==='routing'){
-   const select=[...$('routingRows').querySelectorAll('select')].find(control=>control.dataset.routeReader===focusReader);
+   const select=[...$('routingRows').querySelectorAll(focusVolume?'input':'select')].find(control=>(focusVolume?control.dataset.routeVolumeReader:control.dataset.routeReader)===focusReader);
    (retry.hidden?select||$('newRouteReader'):retry).focus();
   }
  }
