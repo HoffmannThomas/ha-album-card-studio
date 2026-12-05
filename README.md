@@ -32,6 +32,10 @@ Select the discovered ESPHome write_tag_id action in NFC writer. Studio shows th
 ## Episode ranges
 Open Add episode range, enter series and start/end (up to 100), then Find range. Matches use explicit episode labels or leading numbers followed by punctuation and series text in title/artist. Missing episodes are shown; ambiguous editions require selection. Fill empty stickers adds selected matches in numeric order without overwriting existing slots or duplicating albums already on the sheet. Catalogue search is limited to Apple music albums; tracks within a single album are not supported. Larger ranges can be filled across sheets manually.
 
+## Self-hosted Alexa setup
+
+See the [setup and migration guide](docs/self-hosted-alexa.md) for Music Assistant, the Alexa endpoint, reverse proxy, DNS, backups and recovery.
+
 ## Changelog and releases
 
 See [CHANGELOG.md](CHANGELOG.md) for the full version history. New releases are automatically published from the manifest version, using the corresponding changelog entry as release notes. Every new version must include a non-empty matching entry.
